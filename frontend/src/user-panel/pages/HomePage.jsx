@@ -210,9 +210,9 @@ export default function HomePage() {
             </Link>
           </div>
         ) : (
-          <div className="deals-scroll-row d-flex d-md-grid gap-3 overflow-x-auto pb-2 no-scrollbar">
+          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 row-cols-xl-5 g-2 g-md-3">
             {wholesaleDeals.map((product) => (
-              <div key={product.id} className="deals-scroll-item">
+              <div key={product.id} className="col">
                 <ProductCard product={product} />
               </div>
             ))}
@@ -294,9 +294,9 @@ export default function HomePage() {
             </p>
           </div>
         ) : (
-          <div className="row g-4">
+          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-3">
             {monthlyCombos.map((combo) => (
-              <div key={combo.id} className="col-12 col-md-6">
+              <div key={combo.id} className="col">
                 <ProductCard product={combo} />
               </div>
             ))}

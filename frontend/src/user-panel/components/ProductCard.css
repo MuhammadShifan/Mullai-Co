@@ -1,58 +1,73 @@
 .product-card {
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  border-radius: 14px;
 }
 
 .product-card:hover {
   border-color: rgba(139, 30, 36, 0.35);
-  box-shadow: 0 10px 25px -5px rgba(139, 30, 36, 0.1);
+  box-shadow: 0 8px 20px -4px rgba(139, 30, 36, 0.1);
 }
 
 .product-card-img-wrap {
-  height: 210px;
-  padding: 12px;
+  height: 126px;
+  padding: 8px;
   background-color: #ffffff;
 }
 
+@media (min-width: 576px) {
+  .product-card-img-wrap {
+    height: 150px;
+    padding: 10px;
+  }
+}
+
 .product-card-img {
-  transition: transform 0.3s ease;
+  transition: transform 0.25s ease;
 }
 
 .product-card:hover .product-card-img {
   transform: scale(1.04);
 }
 
-.product-card-badges {
+.product-save-badge {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  right: 10px;
-}
-
-.product-save-badge,
-.product-tag-badge {
-  font-size: 0.65rem;
+  top: 6px;
+  left: 6px;
+  font-size: 0.6rem;
+  padding: 3px 6px;
+  letter-spacing: 0.02em;
 }
 
 .product-stock-pill {
   position: absolute;
-  bottom: 8px;
-  left: 10px;
-  font-size: 0.65rem;
+  bottom: 5px;
+  left: 6px;
+  font-size: 0.58rem;
   font-weight: 700;
+  padding: 2px 6px;
 }
 
 .product-brand {
-  font-size: 0.68rem;
+  font-size: 0.62rem;
   letter-spacing: 0.04em;
+  margin-bottom: 2px;
 }
 
 .product-title {
-  font-size: 0.9rem;
-  line-height: 1.35;
+  font-size: 0.8rem;
+  line-height: 1.3;
+  min-height: 2.08rem;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+@media (min-width: 576px) {
+  .product-title {
+    font-size: 0.86rem;
+    min-height: 2.24rem;
+  }
 }
 
 .product-card:hover .product-title {
@@ -60,16 +75,18 @@
 }
 
 .product-title-ta {
-  font-size: 0.75rem;
+  font-size: 0.68rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  margin-top: 2px;
 }
 
 .product-weight-select {
   background-color: var(--surface-bg);
-  border-radius: 10px;
-  font-size: 0.76rem;
+  border-radius: 8px;
+  font-size: 0.72rem;
+  padding: 0.24rem 1.65rem 0.24rem 0.5rem;
 }
 
 .product-weight-select:focus {
@@ -77,8 +94,34 @@
   box-shadow: none;
 }
 
-.product-wholesale-pill {
-  font-size: 0.65rem;
-  font-weight: 700;
+.product-single-weight {
+  font-size: 0.72rem;
 }
 
+.product-price-main {
+  font-size: 0.96rem;
+}
+
+@media (min-width: 576px) {
+  .product-price-main {
+    font-size: 1.05rem;
+  }
+}
+
+.product-price-mrp {
+  font-size: 0.68rem;
+}
+
+.product-add-btn {
+  font-size: 0.74rem;
+  padding: 0.32rem 0.7rem;
+  min-height: 32px;
+}
+
+.product-qty-stepper .btn {
+  min-height: 32px;
+  font-size: 0.74rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}

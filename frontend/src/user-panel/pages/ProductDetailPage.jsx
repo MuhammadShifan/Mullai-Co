@@ -254,9 +254,9 @@ export default function ProductDetailPage() {
       {relatedProducts.length > 0 && (
         <section>
           <h2 className="h5 fw-bold text-maroon mb-3">Related Items</h2>
-          <div className="row g-3">
+          <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-3">
             {relatedProducts.map((p) => (
-              <div key={p.id} className="col-12 col-sm-6 col-lg-3">
+              <div key={p.id} className="col">
                 <ProductCard product={p} />
               </div>
             ))}

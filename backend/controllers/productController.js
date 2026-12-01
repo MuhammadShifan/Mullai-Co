@@ -54,10 +54,12 @@ export const getProducts = async (req, res, next) => {
     const filter = {};
 
     if (category && category !== 'all') {
-      filter.category = category;
+      const escapedCat = String(category).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.category = new RegExp(`^${escapedCat}$`, 'i');
     }
     if (brand && brand !== 'all') {
-      filter.brand = brand;
+      const escapedBrand = String(brand).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.brand = new RegExp(`^${escapedBrand}$`, 'i');
     }
 
     const keyword = (q || search || '').trim();

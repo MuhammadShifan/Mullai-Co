@@ -22,17 +22,49 @@ export default function ProductsPage() {
   }, [searchParams]);
 
   const brands = useMemo(
-    () => ['all', ...Array.from(new Set(products.map((p) => p.brand)))],
+    () => ['all', ...Array.from(new Set(products.map((p) => p.brand).filter(Boolean)))],
     [products]
   );
+
+  const normalizeKey = (val) => String(val || '').trim().toLowerCase();
+
+  const matchesSelectedCategory = (productCat, selectedKey) => {
+    const target = normalizeKey(selectedKey);
+    if (!target || target === 'all') return true;
+
+    const prodCatStr =
+      typeof productCat === 'object' && productCat !== null
+        ? normalizeKey(productCat.slug || productCat._id || productCat.id || productCat.nameEn || productCat.name)
+        : normalizeKey(productCat);
+
+    if (!prodCatStr) return false;
+    if (prodCatStr === target) return true;
+
+    const matchedCatObj = categories.find(
+      (c) =>
+        normalizeKey(c.slug) === target ||
+        normalizeKey(c.id) === target ||
+        normalizeKey(c.nameEn) === target
+    );
+
+    if (!matchedCatObj) return false;
+
+    return (
+      prodCatStr === normalizeKey(matchedCatObj.slug) ||
+      prodCatStr === normalizeKey(matchedCatObj.id) ||
+      prodCatStr === normalizeKey(matchedCatObj.nameEn)
+    );
+  };
 
   const filteredProducts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
     let list = products.filter((p) => {
-      if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+      if (!matchesSelectedCategory(p.category, selectedCategory)) return false;
       if (filterParam === 'deals' && !p.isFeaturedDeal) return false;
-      if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false;
+      if (selectedBrand !== 'all' && normalizeKey(p.brand) !== normalizeKey(selectedBrand)) {
+        return false;
+      }
 
       if (q) {
         const haystack = `${p.nameEn} ${p.nameTa} ${p.searchKeywords || ''} ${p.brand}`.toLowerCase();
@@ -58,13 +90,26 @@ export default function ProductsPage() {
     }
 
     return list;
-  }, [products, selectedCategory, selectedBrand, sortBy, searchQuery, filterParam]);
+  }, [products, categories, selectedCategory, selectedBrand, sortBy, searchQuery, filterParam]);
+
+  const handleCategorySelect = (catValue) => {
+    setSelectedCategory(catValue);
+    const nextParams = new URLSearchParams(searchParams);
+    if (catValue === 'all') {
+      nextParams.delete('category');
+    } else {
+      nextParams.set('category', catValue);
+    }
+    setSearchParams(nextParams);
+    setMobileFilterOpen(false);
+  };
 
   const clearAllFilters = () => {
     setSelectedCategory('all');
     setSelectedBrand('all');
     setSortBy('relevance');
     setSearchParams({});
+    setMobileFilterOpen(false);
   };
 
   const FilterPanel = () => (
@@ -74,23 +119,32 @@ export default function ProductsPage() {
         <div className="d-flex flex-column gap-1">
           <button
             type="button"
-            onClick={() => setSelectedCategory('all')}
-            className={`btn btn-sm text-start rounded-3 filter-cat-btn ${selectedCategory === 'all' ? 'btn-maroon' : 'btn-light text-dark'
-              }`}
+            onClick={() => handleCategorySelect('all')}
+            className={`btn btn-sm text-start rounded-3 filter-cat-btn ${
+              normalizeKey(selectedCategory) === 'all' ? 'btn-maroon' : 'btn-light text-dark'
+            }`}
           >
             All Categories
           </button>
-          {categories.map((cat) => (
-            <button
-              key={cat.id}
-              type="button"
-              onClick={() => setSelectedCategory(cat.id)}
-              className={`btn btn-sm text-start rounded-3 filter-cat-btn ${selectedCategory === cat.id ? 'btn-maroon' : 'btn-light text-dark'
+          {categories.map((cat) => {
+            const catKey = cat.slug || cat.id;
+            const isSelected =
+              normalizeKey(selectedCategory) === normalizeKey(catKey) ||
+              normalizeKey(selectedCategory) === normalizeKey(cat.id) ||
+              normalizeKey(selectedCategory) === normalizeKey(cat.nameEn);
+            return (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => handleCategorySelect(catKey)}
+                className={`btn btn-sm text-start rounded-3 filter-cat-btn ${
+                  isSelected ? 'btn-maroon' : 'btn-light text-dark'
                 }`}
-            >
-              {cat.nameEn}
-            </button>
-          ))}
+              >
+                {cat.nameEn}
+              </button>
+            );
+          })}
         </div>
       </div>
 
@@ -98,7 +152,10 @@ export default function ProductsPage() {
         <h3 className="small fw-bold text-uppercase text-maroon mb-2">Brand</h3>
         <select
           value={selectedBrand}
-          onChange={(e) => setSelectedBrand(e.target.value)}
+          onChange={(e) => {
+            setSelectedBrand(e.target.value);
+            setMobileFilterOpen(false);
+          }}
           className="form-select form-select-sm fw-semibold rounded-3"
         >
           {brands.map((b) => (
@@ -182,9 +239,9 @@ export default function ProductsPage() {
               </button>
             </div>
           ) : (
-            <div className="row g-3">
+            <div className="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-3">
               {filteredProducts.map((product) => (
-                <div key={product.id} className="col-12 col-sm-6 col-xl-4">
+                <div key={product.id} className="col">
                   <ProductCard product={product} />
                 </div>
               ))}
