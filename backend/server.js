@@ -29,9 +29,22 @@ const startServer = async () => {
 
   const app = express();
 
+  const allowedOrigins = Array.from(
+    new Set([
+      'http://localhost:5173',
+      'https://mullai-co.vercel.app',
+      env.CLIENT_URL.replace(/\/+$/, ''),
+    ])
+  );
+
   app.use(
     cors({
-      origin: env.CLIENT_URL,
+      origin: (origin, callback) => {
+        if (!origin || allowedOrigins.includes(origin.replace(/\/+$/, ''))) {
+          return callback(null, true);
+        }
+        return callback(new Error(`CORS blocked for origin: ${origin}`));
+      },
       credentials: true,
     })
   );

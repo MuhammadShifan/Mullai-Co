@@ -1,5 +1,6 @@
-export const API_BASE = import.meta.env.VITE_API_URL;
-export const SERVER_ORIGIN = API_BASE ? API_BASE.replace(/\/api\/?$/, '') : '';
+const RAW_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+export const SERVER_ORIGIN = RAW_API_URL.replace(/\/api$/, '');
+export const API_BASE = `${SERVER_ORIGIN}/api`;
 
 export const resolveImageUrl = (imgPath) => {
   if (!imgPath) return '';
@@ -41,7 +42,8 @@ export async function apiRequest(endpoint, options = {}) {
     // ignore storage errors
   }
 
-  const response = await fetch(`${API_BASE}${endpoint}`, {
+  const normalizedEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+  const response = await fetch(`${API_BASE}${normalizedEndpoint}`, {
     ...rest,
     headers,
     body: isFormData || typeof body === 'string' || body === undefined ? body : JSON.stringify(body),
