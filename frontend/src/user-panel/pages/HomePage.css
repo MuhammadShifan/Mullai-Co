@@ -1,3 +1,9 @@
+.hero-banner {
+  touch-action: pan-y;
+  user-select: none;
+  transition: background 0.35s ease;
+}
+
 .hero-slide-0 {
   background: linear-gradient(120deg, #8B1E24 0%, #74161B 55%, #4A0D10 100%);
 }

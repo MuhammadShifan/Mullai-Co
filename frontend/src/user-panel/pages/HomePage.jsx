@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -20,13 +20,58 @@ import './HomePage.css';
 export default function HomePage() {
   const { products } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
+  const swipeStartRef = useRef(null);
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 6000);
-    return () => clearInterval(timer);
-  }, []);
+    return () => clearTimeout(timer);
+  }, [activeSlide]);
+
+  const goToNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  const goToPrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const handleTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    swipeStartRef.current = { x: touch.clientX, y: touch.clientY };
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!swipeStartRef.current) return;
+    const touch = e.changedTouches?.[0];
+    if (!touch) return;
+    const dx = touch.clientX - swipeStartRef.current.x;
+    const dy = touch.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goToNextSlide();
+      else goToPrevSlide();
+    }
+  };
+
+  const handleMouseDown = (e) => {
+    swipeStartRef.current = { x: e.clientX, y: e.clientY };
+  };
+
+  const handleMouseUp = (e) => {
+    if (!swipeStartRef.current) return;
+    const dx = e.clientX - swipeStartRef.current.x;
+    const dy = e.clientY - swipeStartRef.current.y;
+    swipeStartRef.current = null;
+
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) {
+      if (dx < 0) goToNextSlide();
+      else goToPrevSlide();
+    }
+  };
 
   const wholesaleDeals = products.filter((p) => p.isFeaturedDeal);
   const monthlyCombos = products.filter((p) => p.isMonthlyCombo);
@@ -36,7 +81,13 @@ export default function HomePage() {
     <div className="d-flex flex-column gap-5 pb-4">
       {/* Hero Banner Slider */}
       <section className="container-xl pt-3">
-        <div className={`position-relative rounded-4 overflow-hidden text-white shadow hero-banner hero-slide-${activeSlide}`}>
+        <div
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
+          onMouseDown={handleMouseDown}
+          onMouseUp={handleMouseUp}
+          className={`position-relative rounded-4 overflow-hidden text-white shadow hero-banner hero-slide-${activeSlide}`}
+        >
           <div className="row align-items-center g-4 p-4 p-md-5 hero-inner">
             <div className="col-12 col-md-7 d-flex flex-column gap-3">
               <div>
@@ -79,21 +130,19 @@ export default function HomePage() {
 
           <button
             type="button"
-            onClick={() =>
-              setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-            }
-            className="d-none d-sm-flex btn hero-arrow-btn hero-arrow-left align-items-center justify-content-center"
+            onClick={goToPrevSlide}
+            className="d-flex btn hero-arrow-btn hero-arrow-left align-items-center justify-content-center"
             aria-label="Previous slide"
           >
-            <ChevronLeft size={20} />
+            <ChevronLeft size={18} />
           </button>
           <button
             type="button"
-            onClick={() => setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length)}
-            className="d-none d-sm-flex btn hero-arrow-btn hero-arrow-right align-items-center justify-content-center"
+            onClick={goToNextSlide}
+            className="d-flex btn hero-arrow-btn hero-arrow-right align-items-center justify-content-center"
             aria-label="Next slide"
           >
-            <ChevronRight size={20} />
+            <ChevronRight size={18} />
           </button>
 
           <div className="hero-dots d-flex align-items-center gap-2">

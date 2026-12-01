@@ -172,10 +172,6 @@
   animation: order-marquee 20s linear infinite;
 }
 
-.mullai-marquee-wrap:hover .mullai-marquee-track {
-  animation-play-state: paused;
-}
-
 .mullai-ticker-item {
   font-size: 0.78rem;
   font-weight: 600;
