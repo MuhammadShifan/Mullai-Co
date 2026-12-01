@@ -1,12 +1,15 @@
-import React, { useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Package, SlidersHorizontal, X } from 'lucide-react';
-import { useStore } from '../../context/StoreContext';
+import { normalizeProduct, useStore } from '../../context/StoreContext';
+import { apiRequest } from '../../utils/api';
 import ProductCard from '../components/ProductCard';
 import './ProductsPage.css';
 
+const PAGE_SIZE = 20;
+
 export default function ProductsPage() {
-  const { products, categories } = useStore();
+  const { products: allStoreProducts, categories } = useStore();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialCategory = searchParams.get('category') || 'all';
   const searchQuery = searchParams.get('q') || '';
@@ -17,80 +20,103 @@ export default function ProductsPage() {
   const [sortBy, setSortBy] = useState('relevance');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  React.useEffect(() => {
+  // Paginated catalog state
+  const [catalogProducts, setCatalogProducts] = useState([]);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+
+  useEffect(() => {
     setSelectedCategory(searchParams.get('category') || 'all');
   }, [searchParams]);
 
   const brands = useMemo(
-    () => ['all', ...Array.from(new Set(products.map((p) => p.brand).filter(Boolean)))],
-    [products]
+    () => ['all', ...Array.from(new Set(allStoreProducts.map((p) => p.brand).filter(Boolean)))],
+    [allStoreProducts]
   );
 
   const normalizeKey = (val) => String(val || '').trim().toLowerCase();
 
-  const matchesSelectedCategory = (productCat, selectedKey) => {
-    const target = normalizeKey(selectedKey);
-    if (!target || target === 'all') return true;
+  const fetchProductsPage = useCallback(
+    async (pageToFetch, append = false) => {
+      try {
+        if (append) {
+          setLoadingMore(true);
+        } else {
+          setLoading(true);
+        }
+        setErrorMsg('');
 
-    const prodCatStr =
-      typeof productCat === 'object' && productCat !== null
-        ? normalizeKey(productCat.slug || productCat._id || productCat.id || productCat.nameEn || productCat.name)
-        : normalizeKey(productCat);
+        const params = new URLSearchParams();
+        params.set('page', String(pageToFetch));
+        params.set('limit', String(PAGE_SIZE));
+        if (selectedCategory && selectedCategory !== 'all') {
+          params.set('category', selectedCategory);
+        }
+        if (selectedBrand && selectedBrand !== 'all') {
+          params.set('brand', selectedBrand);
+        }
+        if (searchQuery.trim()) {
+          params.set('q', searchQuery.trim());
+        }
+        if (filterParam === 'deals') {
+          params.set('deals', 'true');
+        }
+        if (sortBy && sortBy !== 'relevance') {
+          params.set('sort', sortBy);
+        }
 
-    if (!prodCatStr) return false;
-    if (prodCatStr === target) return true;
+        const data = await apiRequest(`/products?${params.toString()}`);
+        const rawList = Array.isArray(data) ? data : data.products || [];
+        let normalized = rawList.map(normalizeProduct);
 
-    const matchedCatObj = categories.find(
-      (c) =>
-        normalizeKey(c.slug) === target ||
-        normalizeKey(c.id) === target ||
-        normalizeKey(c.nameEn) === target
-    );
+        if (sortBy === 'savings') {
+          normalized = [...normalized].sort((a, b) => {
+            const savA = (a.variants[0].mrp - a.variants[0].wholesalePrice) / a.variants[0].mrp;
+            const savB = (b.variants[0].mrp - b.variants[0].wholesalePrice) / b.variants[0].mrp;
+            return savB - savA;
+          });
+        }
 
-    if (!matchedCatObj) return false;
+        setCatalogProducts((prev) => {
+          if (!append) return normalized;
+          const existingIds = new Set(prev.map((item) => item.id));
+          const uniqueNext = normalized.filter((item) => !existingIds.has(item.id));
+          return [...prev, ...uniqueNext];
+        });
 
-    return (
-      prodCatStr === normalizeKey(matchedCatObj.slug) ||
-      prodCatStr === normalizeKey(matchedCatObj.id) ||
-      prodCatStr === normalizeKey(matchedCatObj.nameEn)
-    );
+        setCurrentPage(data.currentPage || pageToFetch);
+        setTotalProducts(
+          typeof data.totalProducts === 'number' ? data.totalProducts : normalized.length
+        );
+        setHasMore(Boolean(data.hasMore));
+      } catch (err) {
+        setErrorMsg(err.message || 'Failed to load products');
+        if (!append) {
+          setCatalogProducts([]);
+          setTotalProducts(0);
+          setHasMore(false);
+        }
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    [selectedCategory, selectedBrand, searchQuery, filterParam, sortBy]
+  );
+
+  // Reset to page 1 whenever any filter, search, or sort changes
+  useEffect(() => {
+    fetchProductsPage(1, false);
+  }, [fetchProductsPage]);
+
+  const handleLoadMore = () => {
+    if (loadingMore || !hasMore) return;
+    fetchProductsPage(currentPage + 1, true);
   };
-
-  const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-
-    let list = products.filter((p) => {
-      if (!matchesSelectedCategory(p.category, selectedCategory)) return false;
-      if (filterParam === 'deals' && !p.isFeaturedDeal) return false;
-      if (selectedBrand !== 'all' && normalizeKey(p.brand) !== normalizeKey(selectedBrand)) {
-        return false;
-      }
-
-      if (q) {
-        const haystack = `${p.nameEn} ${p.nameTa} ${p.searchKeywords || ''} ${p.brand}`.toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (sortBy === 'price-asc') {
-      list = [...list].sort(
-        (a, b) => a.variants[0].wholesalePrice - b.variants[0].wholesalePrice
-      );
-    } else if (sortBy === 'price-desc') {
-      list = [...list].sort(
-        (a, b) => b.variants[0].wholesalePrice - a.variants[0].wholesalePrice
-      );
-    } else if (sortBy === 'savings') {
-      list = [...list].sort((a, b) => {
-        const savA = (a.variants[0].mrp - a.variants[0].wholesalePrice) / a.variants[0].mrp;
-        const savB = (b.variants[0].mrp - b.variants[0].wholesalePrice) / b.variants[0].mrp;
-        return savB - savA;
-      });
-    }
-
-    return list;
-  }, [products, categories, selectedCategory, selectedBrand, sortBy, searchQuery, filterParam]);
 
   const handleCategorySelect = (catValue) => {
     setSelectedCategory(catValue);
@@ -184,11 +210,13 @@ export default function ProductsPage() {
             {searchQuery
               ? `Search Results for "${searchQuery}"`
               : filterParam === 'deals'
-                ? "Today's Wholesale Deals"
-                : 'Wholesale Grocery Catalog'}
+              ? "Today's Wholesale Deals"
+              : 'Wholesale Grocery Catalog'}
           </h1>
           <p className="small text-muted mb-0">
-            Showing {filteredProducts.length} items at Thanjavur wholesale prices
+            {loading
+              ? 'Loading Thanjavur wholesale items...'
+              : `Showing ${catalogProducts.length} of ${totalProducts} items at Thanjavur wholesale prices`}
           </p>
         </div>
 
@@ -201,8 +229,24 @@ export default function ProductsPage() {
             <SlidersHorizontal size={15} className="text-maroon" />
             Filters
           </button>
+
+          <select
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value)}
+            aria-label="Sort products"
+            className="form-select form-select-sm fw-bold rounded-3 products-sort-select"
+          >
+            <option value="relevance">Sort: Recommended</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="savings">Highest % Savings</option>
+          </select>
         </div>
       </div>
+
+      {errorMsg && (
+        <div className="alert alert-danger py-2 small fw-semibold mb-3">{errorMsg}</div>
+      )}
 
       <div className="row g-4 align-items-start">
         <aside className="d-none d-lg-block col-lg-3">
@@ -212,7 +256,12 @@ export default function ProductsPage() {
         </aside>
 
         <div className="col-12 col-lg-9">
-          {products.length === 0 ? (
+          {loading ? (
+            <div className="mullai-card p-5 text-center small text-muted">
+              <div className="spinner-border spinner-border-sm text-maroon me-2" role="status" />
+              Loading wholesale catalog...
+            </div>
+          ) : catalogProducts.length === 0 && allStoreProducts.length === 0 ? (
             <div className="mullai-card p-5 text-center">
               <Package size={36} className="text-maroon mb-2" />
               <h3 className="h5 fw-bold text-dark">No products added yet</h3>
@@ -224,7 +273,7 @@ export default function ProductsPage() {
                 Upload Handwritten List
               </Link>
             </div>
-          ) : filteredProducts.length === 0 ? (
+          ) : catalogProducts.length === 0 ? (
             <div className="mullai-card p-5 text-center">
               <h3 className="h5 fw-bold text-dark">No matching groceries found</h3>
               <p className="small text-muted mt-1">
@@ -239,12 +288,37 @@ export default function ProductsPage() {
               </button>
             </div>
           ) : (
-            <div className="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-3">
-              {filteredProducts.map((product) => (
-                <div key={product.id} className="col">
-                  <ProductCard product={product} />
+            <div className="d-flex flex-column gap-4">
+              <div className="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-2 g-md-3">
+                {catalogProducts.map((product) => (
+                  <div key={product.id} className="col">
+                    <ProductCard product={product} />
+                  </div>
+                ))}
+              </div>
+
+              {hasMore && (
+                <div className="text-center pt-2">
+                  <p className="small text-muted mb-2">
+                    Showing {catalogProducts.length} of {totalProducts} items
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleLoadMore}
+                    disabled={loadingMore}
+                    className="btn btn-outline-maroon rounded-3 px-5 py-2"
+                  >
+                    {loadingMore ? (
+                      <>
+                        <span className="spinner-border spinner-border-sm me-2" role="status" />
+                        Loading more...
+                      </>
+                    ) : (
+                      'Load More Products'
+                    )}
+                  </button>
                 </div>
-              ))}
+              )}
             </div>
           )}
         </div>

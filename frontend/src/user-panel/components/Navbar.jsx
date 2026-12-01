@@ -211,6 +211,8 @@ export default function Navbar() {
                           <img
                             src={item.image}
                             alt={item.nameEn}
+                            loading="lazy"
+                            decoding="async"
                             className="mullai-dropdown-thumb"
                           />
                           <div className="min-w-0">

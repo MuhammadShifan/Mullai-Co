@@ -180,6 +180,8 @@ export default function AdminUploadedListsPage() {
                           <img
                             src={item.listImage}
                             alt={`List from ${item.customerName}`}
+                            loading="lazy"
+                            decoding="async"
                             className="w-100 list-thumb-img"
                           />
                           <span className="badge bg-dark bg-opacity-75 text-white list-zoom-hint d-inline-flex align-items-center gap-1">

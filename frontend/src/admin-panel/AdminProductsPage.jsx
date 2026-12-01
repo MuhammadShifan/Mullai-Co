@@ -424,6 +424,8 @@ export default function AdminProductsPage() {
                             <img
                               src={prod.image}
                               alt={prod.nameEn}
+                              loading="lazy"
+                              decoding="async"
                               className="admin-prod-thumb"
                             />
                           ) : (

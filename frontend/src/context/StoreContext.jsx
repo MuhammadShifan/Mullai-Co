@@ -8,7 +8,7 @@ const DEFAULT_DELIVERY_INFO = `Free Delivery above ₹${STORE_INFO.freeDeliveryT
 const DEFAULT_QUALITY_NOTE =
   '100% Genuine Quality • Packed fresh at Kollupettai Street, Thanjavur';
 
-const normalizeProduct = (p) => {
+export const normalizeProduct = (p) => {
   const rawList = (
     Array.isArray(p.images) && p.images.length > 0
       ? p.images

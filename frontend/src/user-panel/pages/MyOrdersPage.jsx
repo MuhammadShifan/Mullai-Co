@@ -214,6 +214,8 @@ export default function MyOrdersPage() {
                             <img
                               src={imgSrc}
                               alt={item.englishName}
+                              loading="lazy"
+                              decoding="async"
                               className="my-orders-item-thumb"
                             />
                           ) : (

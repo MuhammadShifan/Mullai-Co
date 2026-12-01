@@ -117,6 +117,8 @@ export default function CartDrawer() {
                 <img
                   src={item.product.image}
                   alt={item.product.nameEn}
+                  loading="lazy"
+                  decoding="async"
                   className="cart-item-thumb"
                 />
                 <div className="flex-grow-1 min-w-0">

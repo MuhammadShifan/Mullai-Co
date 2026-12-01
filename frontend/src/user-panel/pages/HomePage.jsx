@@ -119,7 +119,13 @@ export default function HomePage() {
 
             <div className="d-none d-md-block col-md-5">
               <div className="position-relative rounded-4 overflow-hidden shadow-lg hero-img-frame">
-                <img src={slide.image} alt={slide.titleEn} className="w-100 h-100 object-fit-cover" />
+                <img
+                  src={slide.image}
+                  alt={slide.titleEn}
+                  loading="eager"
+                  decoding="async"
+                  className="w-100 h-100 object-fit-cover"
+                />
                 <div className="hero-img-caption d-flex align-items-center justify-content-between px-3 py-2">
                   <span className="fw-semibold text-white">Kollupettai Street, Thanjavur</span>
                   <span className="fw-bold text-gold">{slide.accentTag}</span>

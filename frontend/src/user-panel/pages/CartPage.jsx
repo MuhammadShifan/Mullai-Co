@@ -89,6 +89,8 @@ export default function CartPage() {
                 <img
                   src={item.product.image}
                   alt={item.product.nameEn}
+                  loading="lazy"
+                  decoding="async"
                   className="cart-page-thumb"
                 />
                 <div>

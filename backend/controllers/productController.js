@@ -50,7 +50,7 @@ const resolveOrderedImages = (req) => {
 
 export const getProducts = async (req, res, next) => {
   try {
-    const { q, search, category, brand } = req.query;
+    const { q, search, category, brand, deals, sort, page, limit } = req.query;
     const filter = {};
 
     if (category && category !== 'all') {
@@ -60,6 +60,14 @@ export const getProducts = async (req, res, next) => {
     if (brand && brand !== 'all') {
       const escapedBrand = String(brand).trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.brand = new RegExp(`^${escapedBrand}$`, 'i');
+    }
+    if (deals === 'true') {
+      filter.$expr = {
+        $gt: [
+          { $arrayElemAt: ['$variants.mrp', 0] },
+          { $arrayElemAt: ['$variants.wholesalePrice', 0] },
+        ],
+      };
     }
 
     const keyword = (q || search || '').trim();
@@ -73,8 +81,36 @@ export const getProducts = async (req, res, next) => {
       ];
     }
 
-    const products = await Product.find(filter).sort({ createdAt: -1 });
-    return res.status(200).json(products);
+    let sortObj = { createdAt: -1 };
+    if (sort === 'price-asc') {
+      sortObj = { 'variants.0.wholesalePrice': 1, createdAt: -1 };
+    } else if (sort === 'price-desc') {
+      sortObj = { 'variants.0.wholesalePrice': -1, createdAt: -1 };
+    }
+
+    const isPaginated = page !== undefined || limit !== undefined;
+    if (!isPaginated) {
+      const products = await Product.find(filter).sort(sortObj);
+      return res.status(200).json(products);
+    }
+
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(100, Math.max(1, parseInt(limit, 10) || 20));
+    const skip = (pageNum - 1) * limitNum;
+
+    const [totalProducts, products] = await Promise.all([
+      Product.countDocuments(filter),
+      Product.find(filter).sort(sortObj).skip(skip).limit(limitNum),
+    ]);
+
+    const totalPages = Math.ceil(totalProducts / limitNum);
+    return res.status(200).json({
+      products,
+      totalProducts,
+      currentPage: pageNum,
+      totalPages,
+      hasMore: pageNum * limitNum < totalProducts,
+    });
   } catch (error) {
     return next(error);
   }

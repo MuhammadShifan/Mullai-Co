@@ -23,6 +23,7 @@ export default function ProductCard({ product }) {
           src={product.image}
           alt={product.nameEn}
           loading="lazy"
+          decoding="async"
           className="w-100 h-100 object-fit-contain product-card-img"
         />
 

@@ -116,6 +116,8 @@ export default function ProductDetailPage() {
                       <img
                         src={imgUrl}
                         alt={`${product.nameEn} view ${idx + 1}`}
+                        loading="lazy"
+                        decoding="async"
                         className="w-100 h-100 object-fit-contain"
                       />
                     </button>
