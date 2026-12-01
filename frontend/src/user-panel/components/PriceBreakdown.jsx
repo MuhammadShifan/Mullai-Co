@@ -4,12 +4,11 @@ import './PriceBreakdown.css';
 export default function PriceBreakdown({
   totalMrp,
   wholesaleSavings,
-  couponDiscount = 0,
   deliveryFee = 0,
   deliveryLabel = 'Delivery Charge',
   totalAmount,
 }) {
-  const totalDiscount = Math.round((wholesaleSavings + couponDiscount) * 100) / 100;
+  const totalDiscount = Math.round(wholesaleSavings * 100) / 100;
 
   return (
     <div className="d-flex flex-column gap-2">
@@ -23,13 +22,6 @@ export default function PriceBreakdown({
           <span>Wholesale Discount</span>
           <span>- ₹{wholesaleSavings}</span>
         </div>
-
-        {couponDiscount > 0 && (
-          <div className="d-flex justify-content-between text-leaf-green fw-semibold">
-            <span>Coupon Discount</span>
-            <span>- ₹{couponDiscount}</span>
-          </div>
-        )}
 
         <div className="d-flex justify-content-between text-muted">
           <span>{deliveryLabel}</span>
@@ -52,4 +44,3 @@ export default function PriceBreakdown({
     </div>
   );
 }
-

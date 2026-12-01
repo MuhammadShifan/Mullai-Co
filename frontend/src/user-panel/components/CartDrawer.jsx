@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
-import { Minus, Plus, ShoppingBag, Tag, Trash2, Truck, X } from 'lucide-react';
+import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from './PriceBreakdown';
@@ -13,20 +13,13 @@ export default function CartDrawer() {
     subtotal,
     totalMrp,
     wholesaleSavings,
-    couponDiscount,
-    appliedCoupon,
-    couponError,
     amountForFreeDelivery,
     freeDeliveryProgress,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
-    applyCoupon,
-    removeCoupon,
   } = useCart();
-
-  const [couponInput, setCouponInput] = useState('');
 
   if (!isCartOpen) return null;
 
@@ -34,14 +27,7 @@ export default function CartDrawer() {
     subtotal === 0 || subtotal >= STORE_INFO.freeDeliveryThreshold
       ? 0
       : STORE_INFO.standardDeliveryFee;
-  const finalTotal = Math.max(0, subtotal - couponDiscount + deliveryFee);
-
-  const handleCouponSubmit = (e) => {
-    e.preventDefault();
-    if (applyCoupon(couponInput)) {
-      setCouponInput('');
-    }
-  };
+  const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   return (
     <div className="cart-drawer-overlay">
@@ -190,42 +176,9 @@ export default function CartDrawer() {
         {/* Footer Summary */}
         {cartItems.length > 0 && (
           <div className="border-top bg-white p-4 d-flex flex-column gap-3">
-            {appliedCoupon ? (
-              <div className="d-flex align-items-center justify-content-between px-3 py-2 rounded-3 bg-leaf-green-light border small">
-                <span className="fw-semibold text-leaf-green d-inline-flex align-items-center gap-1">
-                  <Tag size={14} />
-                  Coupon <strong>{appliedCoupon.code}</strong> (-₹{couponDiscount})
-                </span>
-                <button
-                  type="button"
-                  onClick={removeCoupon}
-                  className="btn btn-link btn-sm p-0 text-maroon fw-bold text-decoration-none"
-                >
-                  Remove
-                </button>
-              </div>
-            ) : (
-              <div>
-                <form onSubmit={handleCouponSubmit} className="input-group input-group-sm">
-                  <input
-                    type="text"
-                    value={couponInput}
-                    onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Coupon code (try MULLAI50)"
-                    className="form-control text-uppercase"
-                  />
-                  <button type="submit" className="btn btn-outline-maroon">
-                    Apply
-                  </button>
-                </form>
-                {couponError && <p className="text-danger small mb-0 mt-1">{couponError}</p>}
-              </div>
-            )}
-
             <PriceBreakdown
               totalMrp={totalMrp}
               wholesaleSavings={wholesaleSavings}
-              couponDiscount={couponDiscount}
               deliveryFee={deliveryFee}
               deliveryLabel="Delivery Charge"
               totalAmount={finalTotal}

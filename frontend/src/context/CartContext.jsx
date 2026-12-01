@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react';
-import { COUPON_CODES, STORE_INFO } from '../data/storeConfig';
+import { STORE_INFO } from '../data/storeConfig';
 import { useStore } from './StoreContext';
 
 const CartContext = createContext(null);
@@ -16,8 +16,6 @@ export function CartProvider({ children }) {
     }
   });
   const [isCartOpen, setIsCartOpen] = useState(false);
-  const [appliedCoupon, setAppliedCoupon] = useState(null);
-  const [couponError, setCouponError] = useState('');
 
   useEffect(() => {
     try {
@@ -68,16 +66,6 @@ export function CartProvider({ children }) {
 
   const wholesaleSavings = Math.round((totalMrp - subtotal) * 100) / 100;
 
-  const couponDiscount = useMemo(() => {
-    if (!appliedCoupon) return 0;
-    if (subtotal < appliedCoupon.minOrder) return 0;
-    if (appliedCoupon.discountType === 'flat') {
-      return appliedCoupon.value;
-    }
-    const raw = Math.round((subtotal * appliedCoupon.value) / 100);
-    return appliedCoupon.maxDiscount ? Math.min(raw, appliedCoupon.maxDiscount) : raw;
-  }, [appliedCoupon, subtotal]);
-
   const amountForFreeDelivery = Math.max(0, STORE_INFO.freeDeliveryThreshold - subtotal);
   const freeDeliveryProgress = Math.min(
     100,
@@ -117,8 +105,6 @@ export function CartProvider({ children }) {
 
   const clearCart = () => {
     setCartItems([]);
-    setAppliedCoupon(null);
-    setCouponError('');
   };
 
   const reorderItems = (items) => {
@@ -137,31 +123,6 @@ export function CartProvider({ children }) {
     setIsCartOpen(true);
   };
 
-  const applyCoupon = (code) => {
-    const normalized = code.trim().toUpperCase();
-    if (!normalized) {
-      setCouponError('Please enter a coupon code');
-      return false;
-    }
-    const found = COUPON_CODES.find((c) => c.code === normalized);
-    if (!found) {
-      setCouponError('Invalid coupon. Try MULLAI50 or THANJAVUR10');
-      return false;
-    }
-    if (subtotal < found.minOrder) {
-      setCouponError(`Minimum order ₹${found.minOrder} required for ${found.code}`);
-      return false;
-    }
-    setAppliedCoupon(found);
-    setCouponError('');
-    return true;
-  };
-
-  const removeCoupon = () => {
-    setAppliedCoupon(null);
-    setCouponError('');
-  };
-
   const getItemQuantity = (productId, weight) => {
     const found = cartItems.find((i) => i.productId === productId && i.weight === weight);
     return found ? found.quantity : 0;
@@ -175,9 +136,6 @@ export function CartProvider({ children }) {
         subtotal,
         totalMrp,
         wholesaleSavings,
-        couponDiscount,
-        appliedCoupon,
-        couponError,
         amountForFreeDelivery,
         freeDeliveryProgress,
         isCartOpen,
@@ -187,8 +145,6 @@ export function CartProvider({ children }) {
         removeFromCart,
         clearCart,
         reorderItems,
-        applyCoupon,
-        removeCoupon,
         getItemQuantity,
       }}
     >

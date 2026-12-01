@@ -18,7 +18,7 @@ import './CheckoutPage.css';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
-  const { cartItems, subtotal, totalMrp, wholesaleSavings, couponDiscount, clearCart } = useCart();
+  const { cartItems, subtotal, totalMrp, wholesaleSavings, clearCart } = useCart();
   const { user, addresses, createOrder } = useAuth();
   const {
     pincode,
@@ -56,7 +56,7 @@ export default function CheckoutPage() {
     deliveryType === 'pickup' || subtotal >= STORE_INFO.freeDeliveryThreshold
       ? 0
       : STORE_INFO.standardDeliveryFee;
-  const finalTotal = Math.max(0, subtotal - couponDiscount + deliveryFee);
+  const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   const handlePinCheck = (e) => {
     e.preventDefault();
@@ -90,7 +90,7 @@ export default function CheckoutPage() {
         image: i.product.rawImage || i.product.image,
       })),
       wholesaleSubtotal: subtotal,
-      totalSavings: wholesaleSavings + couponDiscount,
+      totalSavings: wholesaleSavings,
       deliveryCharge: deliveryFee,
       payableAmount: finalTotal,
       paymentMethod,
@@ -338,7 +338,6 @@ export default function CheckoutPage() {
             <PriceBreakdown
               totalMrp={totalMrp}
               wholesaleSavings={wholesaleSavings}
-              couponDiscount={couponDiscount}
               deliveryFee={deliveryFee}
               deliveryLabel={deliveryType === 'pickup' ? 'Store Pickup' : 'Delivery Charge'}
               totalAmount={finalTotal}

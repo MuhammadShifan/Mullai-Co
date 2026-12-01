@@ -21,12 +21,6 @@ export const THANJAVUR_PINCODES = [
   { pincode: '613009', area: 'Vilar / Trichy Main Road', serviceable: true, sameDay: false },
 ];
 
-export const COUPON_CODES = [
-  { code: 'MULLAI50', discountType: 'flat', value: 50, minOrder: 600, label: 'Flat ₹50 off on orders above ₹600' },
-  { code: 'THANJAVUR10', discountType: 'percent', value: 10, maxDiscount: 150, minOrder: 1000, label: '10% off (up to ₹150) above ₹1,000' },
-  { code: 'PONNI25', discountType: 'flat', value: 25, minOrder: 300, label: '₹25 off on orders above ₹300' },
-];
-
 export const HERO_SLIDES = [
   {
     id: 'slide-1',
