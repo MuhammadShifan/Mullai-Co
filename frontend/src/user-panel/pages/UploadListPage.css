@@ -1,0 +1,81 @@
+.upload-list-container {
+  max-width: 860px;
+}
+
+.upload-success-icon {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background-color: var(--brand-green-light);
+  color: var(--brand-green);
+}
+
+.upload-success-copy {
+  max-width: 440px;
+}
+
+.upload-preview-img {
+  max-height: 280px;
+  object-fit: contain;
+}
+
+.upload-dropzone {
+  border: 2px dashed rgba(139, 30, 36, 0.35);
+  background-color: rgba(253, 242, 242, 0.45);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.upload-dropzone:hover {
+  border-color: var(--brand-maroon);
+}
+
+.upload-dropzone-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background-color: var(--brand-maroon-light);
+  color: var(--brand-maroon);
+}
+
+.upload-dropzone-hint {
+  font-size: 0.75rem;
+}
+
+.history-date-text {
+  font-size: 0.74rem;
+}
+
+.status-badge-new {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+}
+
+.status-badge-bill-sent {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.status-badge-packed {
+  background-color: #EDE9FE;
+  color: #6D28D9;
+}
+
+.status-badge-delivered {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.spin-icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+

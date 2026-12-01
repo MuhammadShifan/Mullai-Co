@@ -1,0 +1,34 @@
+.filter-cat-btn {
+  font-weight: 600;
+  font-size: 0.78rem;
+}
+
+.products-sort-select {
+  width: auto;
+}
+
+.products-sidebar {
+  top: 150px;
+}
+
+.products-mobile-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  display: flex;
+}
+
+.products-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+}
+
+.products-drawer-panel {
+  position: relative;
+  width: 300px;
+  max-width: 85vw;
+  height: 100%;
+  z-index: 1060;
+}
+

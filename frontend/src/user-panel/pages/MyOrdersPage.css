@@ -1,0 +1,73 @@
+.my-orders-guest-box {
+  max-width: 540px;
+}
+
+.my-orders-lock-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background-color: var(--brand-maroon-light);
+  color: var(--brand-maroon);
+}
+
+.my-orders-header-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background-color: var(--brand-maroon-light);
+  color: var(--brand-maroon);
+}
+
+.my-orders-meta {
+  font-size: 0.74rem;
+}
+
+.my-orders-item-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  object-fit: contain;
+  background-color: #ffffff;
+  padding: 4px;
+  border: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.order-status-placed {
+  background-color: #DBEAFE;
+  color: #1D4ED8;
+}
+
+.order-status-packed {
+  background-color: #EDE9FE;
+  color: #6D28D9;
+}
+
+.order-status-out {
+  background-color: #FEF3C7;
+  color: #B45309;
+}
+
+.order-status-delivered {
+  background-color: #DCFCE7;
+  color: #15803D;
+}
+
+.order-status-cancelled {
+  background-color: #FEE2E2;
+  color: #B91C1C;
+}
+
+.my-orders-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+

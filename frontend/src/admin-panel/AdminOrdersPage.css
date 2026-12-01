@@ -1,0 +1,18 @@
+.admin-orders-filter {
+  width: auto;
+}
+
+.admin-orders-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.admin-order-sub {
+  font-size: 0.74rem;
+}
+
+.admin-order-status-select {
+  min-width: 145px;
+}

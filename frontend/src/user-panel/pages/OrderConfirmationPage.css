@@ -1,0 +1,12 @@
+.order-confirm-container {
+  max-width: 760px;
+}
+
+.order-confirm-icon {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background-color: var(--brand-green-light);
+  color: var(--brand-green);
+}
+

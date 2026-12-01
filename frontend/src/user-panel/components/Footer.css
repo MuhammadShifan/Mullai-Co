@@ -1,0 +1,36 @@
+.mullai-footer-logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 2px solid var(--brand-gold);
+}
+
+.mullai-footer-tagline {
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+}
+
+.mullai-footer-copy {
+  color: rgba(255, 255, 255, 0.84);
+  line-height: 1.6;
+}
+
+.mullai-footer-link {
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.mullai-footer-link:hover {
+  color: var(--brand-gold);
+}
+
+.mullai-footer-bottom {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 0.78rem;
+}
+

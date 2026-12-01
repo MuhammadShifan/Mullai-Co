@@ -1,0 +1,104 @@
+.admin-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1080;
+  background-color: var(--brand-green);
+  color: #ffffff;
+}
+
+.admin-toast.is-error {
+  background-color: #b91c1c;
+}
+
+.admin-search-icon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+}
+
+.admin-search-input {
+  padding-left: 2.25rem;
+}
+
+.admin-products-table th {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-muted);
+}
+
+.admin-prod-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 10px;
+  object-fit: contain;
+  background-color: #ffffff;
+  padding: 4px;
+  border: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.admin-prod-ta,
+.admin-prod-mrp {
+  font-size: 0.72rem;
+}
+
+.admin-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.admin-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 820px;
+  max-height: 92vh;
+  z-index: 1065;
+  border: 1px solid var(--surface-border);
+}
+
+.admin-form-img-preview,
+.admin-form-img-placeholder {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  padding: 4px;
+  background-color: #ffffff;
+}
+
+.admin-image-slot-card {
+  border: 2px dashed var(--surface-border);
+  cursor: grab;
+  transition: border-color 0.15s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.admin-image-slot-card:active {
+  cursor: grabbing;
+}
+
+.admin-image-slot-card.is-drag-over {
+  border-color: var(--brand-maroon);
+  background-color: var(--brand-maroon-light) !important;
+}
+
+.admin-image-slot-card.is-dragging {
+  opacity: 0.65;
+}
+
+.admin-drag-handle {
+  cursor: grab;
+}

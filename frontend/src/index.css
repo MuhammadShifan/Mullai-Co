@@ -1,0 +1,186 @@
+:root {
+  --brand-maroon: #8B1E24;
+  --brand-maroon-dark: #6E151A;
+  --brand-maroon-light: #FDF2F2;
+  --brand-gold: #F5B700;
+  --brand-gold-dark: #D9A000;
+  --brand-gold-light: #FEF9E7;
+  --brand-green: #2E7D32;
+  --brand-green-dark: #1B5E20;
+  --brand-green-light: #E8F5E9;
+  --surface-bg: #F9FAFB;
+  --surface-card: #FFFFFF;
+  --surface-border: #E5E7EB;
+  --ink-primary: #1F2937;
+  --ink-muted: #6B7280;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', 'Poppins', 'Noto Sans Tamil', sans-serif;
+  background-color: var(--surface-bg);
+  color: var(--ink-primary);
+  padding-bottom: 72px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 768px) {
+  body {
+    padding-bottom: 0;
+  }
+}
+
+.font-tamil {
+  font-family: 'Noto Sans Tamil', 'Plus Jakarta Sans', sans-serif;
+}
+
+/* Brand Utility Classes */
+.text-maroon {
+  color: var(--brand-maroon) !important;
+}
+
+.bg-maroon {
+  background-color: var(--brand-maroon) !important;
+  color: #ffffff;
+}
+
+.bg-maroon-light {
+  background-color: var(--brand-maroon-light) !important;
+}
+
+.text-gold {
+  color: var(--brand-gold) !important;
+}
+
+.bg-gold {
+  background-color: var(--brand-gold) !important;
+  color: var(--brand-maroon);
+}
+
+.bg-gold-light {
+  background-color: var(--brand-gold-light) !important;
+}
+
+.text-leaf-green {
+  color: var(--brand-green) !important;
+}
+
+.bg-leaf-green {
+  background-color: var(--brand-green) !important;
+  color: #ffffff;
+}
+
+.bg-leaf-green-light {
+  background-color: var(--brand-green-light) !important;
+}
+
+.btn-maroon {
+  background-color: var(--brand-maroon);
+  border-color: var(--brand-maroon);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.btn-maroon:hover,
+.btn-maroon:focus {
+  background-color: var(--brand-maroon-dark);
+  border-color: var(--brand-maroon-dark);
+  color: #ffffff;
+}
+
+.btn-outline-maroon {
+  border-color: var(--brand-maroon);
+  color: var(--brand-maroon);
+  font-weight: 700;
+  background-color: transparent;
+}
+
+.btn-outline-maroon:hover,
+.btn-outline-maroon:focus {
+  background-color: var(--brand-maroon-light);
+  border-color: var(--brand-maroon);
+  color: var(--brand-maroon);
+}
+
+.btn-leaf-green {
+  background-color: var(--brand-green);
+  border-color: var(--brand-green);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.btn-leaf-green:hover,
+.btn-leaf-green:focus {
+  background-color: var(--brand-green-dark);
+  border-color: var(--brand-green-dark);
+  color: #ffffff;
+}
+
+.btn-gold {
+  background-color: var(--brand-gold);
+  border-color: var(--brand-gold);
+  color: var(--brand-maroon);
+  font-weight: 800;
+}
+
+.btn-gold:hover,
+.btn-gold:focus {
+  background-color: var(--brand-gold-dark);
+  border-color: var(--brand-gold-dark);
+  color: var(--brand-maroon);
+}
+
+.mullai-card {
+  background-color: var(--surface-card);
+  border: 1px solid var(--surface-border);
+  border-radius: 1rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Native HTML5 progress bar styled cleanly without inline styles */
+.mullai-delivery-progress {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  appearance: none;
+  border: 1px solid rgba(46, 125, 50, 0.25);
+  background-color: #ffffff;
+}
+
+.mullai-delivery-progress::-webkit-progress-bar {
+  background-color: #ffffff;
+  border-radius: 999px;
+}
+
+.mullai-delivery-progress::-webkit-progress-value {
+  background-color: var(--brand-green);
+  border-radius: 999px;
+  transition: width 0.3s ease;
+}
+
+.mullai-delivery-progress::-moz-progress-bar {
+  background-color: var(--brand-green);
+  border-radius: 999px;
+}
+
+@keyframes order-marquee {
+  0% {
+    transform: translateX(100vw);
+  }
+  100% {
+    transform: translateX(-100%);
+  }
+}

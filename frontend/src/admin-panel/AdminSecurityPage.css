@@ -1,0 +1,16 @@
+.admin-security-container {
+  max-width: 640px;
+}
+
+.admin-security-toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 1080;
+  background-color: var(--brand-green);
+  color: #ffffff;
+}
+
+.admin-security-toast.is-error {
+  background-color: #b91c1c;
+}

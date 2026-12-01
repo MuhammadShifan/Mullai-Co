@@ -1,0 +1,267 @@
+.mullai-header {
+  z-index: 1030;
+}
+
+.mullai-announcement {
+  font-size: 0.78rem;
+}
+
+.mullai-tagline {
+  letter-spacing: 0.04em;
+}
+
+.mullai-announcement-meta {
+  font-size: 0.75rem;
+}
+
+.mullai-logo-circle {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 2px solid var(--brand-gold);
+  transition: transform 0.15s ease;
+}
+
+@media (min-width: 768px) {
+  .mullai-logo-circle {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+.mullai-logo-link:hover .mullai-logo-circle {
+  transform: scale(1.05);
+}
+
+.mullai-location-sub {
+  font-size: 0.7rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.mullai-search-wrap {
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .mullai-search-wrap {
+    max-width: 440px;
+    margin: 0 0.75rem;
+  }
+}
+
+.mullai-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+  pointer-events: none;
+}
+
+.mullai-search-input {
+  padding-left: 2.5rem;
+  padding-right: 2.25rem;
+  border-radius: 12px;
+  font-size: 0.875rem;
+  border: 2px solid transparent;
+}
+
+.mullai-search-input:focus {
+  border-color: var(--brand-gold);
+  box-shadow: none;
+}
+
+.mullai-search-clear {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ink-muted);
+}
+
+.mullai-search-dropdown {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  background-color: #ffffff;
+  border: 1px solid var(--surface-border);
+  border-radius: 14px;
+  overflow: hidden;
+  z-index: 1050;
+}
+
+.mullai-dropdown-header {
+  font-size: 0.68rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+  background-color: var(--surface-bg);
+  border-bottom: 1px solid var(--surface-border);
+}
+
+.mullai-dropdown-item {
+  border-bottom: 1px solid rgba(229, 231, 235, 0.6);
+  transition: background-color 0.15s ease;
+}
+
+.mullai-dropdown-item:hover {
+  background-color: var(--brand-maroon-light);
+}
+
+.mullai-dropdown-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  object-fit: contain;
+  background-color: #ffffff;
+  padding: 3px;
+  border: 1px solid var(--surface-border);
+  flex-shrink: 0;
+}
+
+.mullai-dropdown-ta,
+.mullai-dropdown-weight {
+  font-size: 0.72rem;
+}
+
+.mullai-nav-action-btn {
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.mullai-nav-ghost-btn {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.mullai-nav-ghost-btn:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.mullai-nav-profile-badge {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  cursor: default;
+  user-select: none;
+}
+
+.mullai-user-name {
+  max-width: 100px;
+}
+
+.mullai-marquee-wrap {
+  width: 100%;
+  white-space: nowrap;
+}
+
+.mullai-marquee-track {
+  display: flex;
+  width: max-content;
+  gap: 3rem;
+  animation: order-marquee 20s linear infinite;
+}
+
+.mullai-marquee-wrap:hover .mullai-marquee-track {
+  animation-play-state: paused;
+}
+
+.mullai-ticker-item {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.mullai-ticker-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--brand-green);
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.mullai-menu-trigger {
+  border: 0;
+  background-color: transparent;
+  transition: background-color 0.15s ease;
+}
+
+.mullai-menu-trigger:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.mullai-menu-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+}
+
+.mullai-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(2px);
+}
+
+.mullai-menu-drawer {
+  position: relative;
+  width: 310px;
+  max-width: 86vw;
+  height: 100%;
+  z-index: 1065;
+}
+
+.mullai-drawer-logo {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 2px solid var(--brand-gold);
+}
+
+.mullai-drawer-section-title {
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-muted);
+}
+
+.mullai-drawer-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--ink-primary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mullai-drawer-link:hover {
+  background-color: var(--surface-bg);
+  color: var(--brand-maroon);
+}
+
+.mullai-drawer-link.is-active {
+  background-color: var(--brand-maroon-light);
+  color: var(--brand-maroon);
+  font-weight: 700;
+}
+
+.mullai-fast-badge {
+  font-size: 0.65rem;
+}
+
+.mullai-drawer-cat-ta {
+  font-size: 0.72rem;
+}
+

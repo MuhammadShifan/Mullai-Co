@@ -1,0 +1,47 @@
+.product-back-link:hover {
+  color: var(--brand-maroon) !important;
+}
+
+.product-detail-img-wrap {
+  aspect-ratio: 1 / 1;
+  background-color: #ffffff;
+}
+
+.product-detail-save-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+}
+
+.product-detail-price-label {
+  font-size: 0.7rem;
+}
+
+.product-detail-desc {
+  line-height: 1.65;
+}
+
+.product-qty-group .btn {
+  height: 44px;
+}
+
+.product-detail-guarantee {
+  font-size: 0.75rem;
+}
+
+.product-detail-thumb-btn {
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--surface-border);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.product-detail-thumb-btn:hover {
+  border-color: rgba(139, 30, 36, 0.5);
+}
+
+.product-detail-thumb-btn.is-active {
+  border-color: var(--brand-maroon);
+  box-shadow: 0 0 0 2px rgba(139, 30, 36, 0.15);
+}
+

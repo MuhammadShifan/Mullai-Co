@@ -1,0 +1,37 @@
+.admin-stat-card {
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(139, 30, 36, 0.08);
+}
+
+.admin-stat-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.admin-stat-icon.tone-maroon {
+  background-color: var(--brand-maroon-light);
+  color: var(--brand-maroon);
+}
+
+.admin-stat-icon.tone-green {
+  background-color: var(--brand-green-light);
+  color: var(--brand-green);
+}
+
+.admin-stat-icon.tone-gold {
+  background-color: var(--brand-gold-light);
+  color: var(--brand-maroon);
+}
+
+.admin-stat-note {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}

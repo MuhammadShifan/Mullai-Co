@@ -1,0 +1,184 @@
+import mongoose from 'mongoose';
+import Product from '../models/Product.js';
+
+const parseJsonOrArray = (val, fallback = []) => {
+  if (Array.isArray(val)) return val;
+  if (typeof val === 'string' && val.trim()) {
+    try {
+      const parsed = JSON.parse(val);
+      return Array.isArray(parsed) ? parsed : fallback;
+    } catch {
+      return val
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+    }
+  }
+  return fallback;
+};
+
+const resolveOrderedImages = (req) => {
+  const hasSlotFields =
+    req.files?.image1?.[0] ||
+    req.files?.image2?.[0] ||
+    req.body.image1Url !== undefined ||
+    req.body.image2Url !== undefined;
+
+  if (hasSlotFields) {
+    const slot1 = req.files?.image1?.[0]
+      ? `/uploads/${req.files.image1[0].filename}`
+      : String(req.body.image1Url || '').trim();
+    const slot2 = req.files?.image2?.[0]
+      ? `/uploads/${req.files.image2[0].filename}`
+      : String(req.body.image2Url || '').trim();
+    return [slot1, slot2].filter(Boolean).slice(0, 2);
+  }
+
+  if (req.body.images !== undefined) {
+    return parseJsonOrArray(req.body.images, [])
+      .map((s) => String(s || '').trim())
+      .filter(Boolean)
+      .slice(0, 2);
+  }
+
+  if (typeof req.body.image === 'string' && req.body.image.trim()) {
+    return [req.body.image.trim()];
+  }
+
+  return null;
+};
+
+export const getProducts = async (req, res, next) => {
+  try {
+    const { q, search, category, brand } = req.query;
+    const filter = {};
+
+    if (category && category !== 'all') {
+      filter.category = category;
+    }
+    if (brand && brand !== 'all') {
+      filter.brand = brand;
+    }
+
+    const keyword = (q || search || '').trim();
+    if (keyword) {
+      const regex = new RegExp(keyword, 'i');
+      filter.$or = [
+        { englishName: regex },
+        { tamilName: regex },
+        { brand: regex },
+        { searchTags: regex },
+      ];
+    }
+
+    const products = await Product.find(filter).sort({ createdAt: -1 });
+    return res.status(200).json(products);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const getProductBySlug = async (req, res, next) => {
+  try {
+    const { slug } = req.params;
+    let product = await Product.findOne({ slug });
+
+    if (!product && mongoose.Types.ObjectId.isValid(slug)) {
+      product = await Product.findById(slug);
+    }
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+    return res.status(200).json(product);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const createProduct = async (req, res, next) => {
+  try {
+    const images = resolveOrderedImages(req) || [];
+    const variants = parseJsonOrArray(req.body.variants, []);
+    const searchTags = parseJsonOrArray(req.body.searchTags, []);
+
+    const product = await Product.create({
+      englishName: req.body.englishName,
+      tamilName: req.body.tamilName,
+      brand: req.body.brand,
+      category: req.body.category,
+      images,
+      image: images[0] || '',
+      inStock:
+        req.body.inStock === undefined
+          ? true
+          : req.body.inStock === true || req.body.inStock === 'true',
+      variants,
+      description: req.body.description,
+      origin: req.body.origin,
+      deliveryInfo: req.body.deliveryInfo,
+      qualityNote: req.body.qualityNote,
+      searchTags,
+    });
+
+    return res.status(201).json(product);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const updateProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findById(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    const nextImages = resolveOrderedImages(req);
+    if (nextImages !== null) {
+      product.images = nextImages;
+      product.image = nextImages[0] || '';
+    }
+
+    const fields = [
+      'englishName',
+      'tamilName',
+      'brand',
+      'category',
+      'description',
+      'origin',
+      'deliveryInfo',
+      'qualityNote',
+    ];
+    for (const f of fields) {
+      if (req.body[f] !== undefined) product[f] = req.body[f];
+    }
+
+    if (req.body.inStock !== undefined) {
+      product.inStock = req.body.inStock === true || req.body.inStock === 'true';
+    }
+    if (req.body.variants !== undefined) {
+      product.variants = parseJsonOrArray(req.body.variants, product.variants);
+    }
+    if (req.body.searchTags !== undefined) {
+      product.searchTags = parseJsonOrArray(req.body.searchTags, product.searchTags);
+    }
+
+    const updated = await product.save();
+    return res.status(200).json(updated);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+export const deleteProduct = async (req, res, next) => {
+  try {
+    const product = await Product.findByIdAndDelete(req.params.id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+    return res.status(200).json({ message: 'Product deleted' });
+  } catch (error) {
+    return next(error);
+  }
+};

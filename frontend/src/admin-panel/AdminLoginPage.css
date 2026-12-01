@@ -1,0 +1,22 @@
+.admin-login-page {
+  background-color: var(--surface-bg);
+}
+
+.admin-login-card {
+  max-width: 440px;
+  border-radius: 20px;
+}
+
+.admin-login-logo {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 3px;
+  border: 3px solid var(--brand-gold);
+}
+
+.admin-back-store-link:hover {
+  color: var(--brand-maroon) !important;
+}

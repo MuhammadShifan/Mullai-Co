@@ -1,0 +1,16 @@
+import express from 'express';
+import {
+  changeAdminPassword,
+  getAdminMe,
+  loginAdmin,
+} from '../controllers/adminAuthController.js';
+import { adminOnly } from '../middleware/adminMiddleware.js';
+
+const router = express.Router();
+
+router.post('/login', loginAdmin);
+router.get('/me', adminOnly, getAdminMe);
+router.put('/change-password', adminOnly, changeAdminPassword);
+
+export default router;
+

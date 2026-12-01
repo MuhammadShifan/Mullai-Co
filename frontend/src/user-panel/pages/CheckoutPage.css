@@ -1,0 +1,32 @@
+.checkout-pin-input {
+  flex: 1 1 200px;
+}
+
+.checkout-option-card {
+  border: 2px solid var(--surface-border);
+  background-color: #ffffff;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.checkout-option-card.is-maroon-active {
+  border-color: var(--brand-maroon);
+  background-color: var(--brand-maroon-light);
+}
+
+.checkout-option-card.is-green-active {
+  border-color: var(--brand-green);
+  background-color: var(--brand-green-light);
+}
+
+.checkout-sub-text {
+  font-size: 0.72rem;
+}
+
+.checkout-summary {
+  top: 150px;
+}
+
+.checkout-items-scroll {
+  max-height: 220px;
+}
+

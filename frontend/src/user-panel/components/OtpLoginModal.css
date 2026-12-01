@@ -1,0 +1,41 @@
+.otp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.otp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.otp-modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 430px;
+  z-index: 1065;
+  border: 1px solid var(--surface-border);
+}
+
+.otp-modal-sub {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.otp-digit-box {
+  width: 48px;
+  height: 48px;
+  border-width: 2px;
+  border-radius: 12px;
+}
+
+.otp-digit-box:focus {
+  border-color: var(--brand-maroon);
+  box-shadow: none;
+}
+
