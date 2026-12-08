@@ -15,10 +15,11 @@ import {
 import { HERO_SLIDES, STORE_INFO } from '../../data/storeConfig';
 import { useStore } from '../../context/StoreContext';
 import ProductCard from '../components/ProductCard';
+import MonthlyComboCard from '../components/MonthlyComboCard';
 import './HomePage.css';
 
 export default function HomePage() {
-  const { products } = useStore();
+  const { products, combos } = useStore();
   const [activeSlide, setActiveSlide] = useState(0);
   const swipeStartRef = useRef(null);
 
@@ -226,7 +227,7 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Prominent Upload Handwritten Maligai List CTA Banner */}
+      {/* Prominent Upload Handwritten Grocery List CTA Banner */}
       <section className="container-xl">
         <div className="rounded-4 p-4 p-md-5 upload-cta-banner shadow-sm">
           <div className="row align-items-center g-4">
@@ -238,7 +239,7 @@ export default function HomePage() {
                 </span>
               </div>
               <h2 className="h3 fw-bold text-maroon mb-0">
-                Upload Your Handwritten Maligai List
+                Upload Your Handwritten Grocery List
               </h2>
               <p className="small font-tamil fw-semibold text-dark mb-0">
                 உங்கள் கையெழுத்து மளிகை பட்டியலை புகைப்படம் எடுத்து அனுப்புங்கள் — நாங்கள் பேக் செய்து வீட்டிற்கே டெலிவரி செய்கிறோம்!
@@ -259,7 +260,7 @@ export default function HomePage() {
               </Link>
               <a
                 href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Vanakkam Mullai & Co! I want to send my handwritten Maligai list.'
+                  'Vanakkam Mullai & Co! I want to send my handwritten Grocery list.'
                 )}`}
                 target="_blank"
                 rel="noreferrer"
@@ -280,24 +281,32 @@ export default function HomePage() {
             <span className="badge rounded-pill bg-leaf-green-light text-leaf-green text-uppercase mb-1">
               Family Savers
             </span>
-            <h2 className="h4 fw-bold text-maroon mb-1">Monthly Budget Combos</h2>
+            <h2 className="h4 fw-bold text-maroon mb-1">Monthly Grocery Combos</h2>
             <p className="small text-muted font-tamil mb-0">
               மாதாந்திர குடும்ப மளிகை பட்ஜெட் காம்போக்கள்
             </p>
           </div>
           <Link
-            to="/products?category=monthly-combos"
+            to="/monthly-combos"
             className="small fw-bold text-maroon text-decoration-none d-inline-flex align-items-center gap-1"
           >
             View Combos <ArrowRight size={15} />
           </Link>
         </div>
 
-        {monthlyCombos.length === 0 ? (
+        {combos.length === 0 && monthlyCombos.length === 0 ? (
           <div className="mullai-card p-4 text-center">
             <p className="small text-muted mb-0">
-              No monthly combos added yet. Create a combo under the &quot;Monthly Combos&quot; category in Admin.
+              No monthly combos added yet. Create a Monthly Grocery Combo in the Admin Panel.
             </p>
+          </div>
+        ) : combos.length > 0 ? (
+          <div className="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+            {combos.slice(0, 6).map((combo) => (
+              <div key={combo.id} className="col">
+                <MonthlyComboCard combo={combo} />
+              </div>
+            ))}
           </div>
         ) : (
           <div className="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-2 g-md-3">

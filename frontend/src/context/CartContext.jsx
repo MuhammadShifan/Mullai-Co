@@ -5,7 +5,7 @@ import { useStore } from './StoreContext';
 const CartContext = createContext(null);
 
 export function CartProvider({ children }) {
-  const { products } = useStore();
+  const { products, combos } = useStore();
   const [cartItems, setCartItems] = useState(() => {
     try {
       const saved = localStorage.getItem('mullai_cart');
@@ -28,7 +28,9 @@ export function CartProvider({ children }) {
   const enrichedItems = useMemo(() => {
     return cartItems
       .map((item) => {
-        const product = products.find((p) => p.id === item.productId);
+        const product =
+          products.find((p) => p.id === item.productId) ||
+          combos.find((c) => c.id === item.productId);
         if (!product) return null;
         const variant =
           product.variants.find((v) => v.weight === item.weight) || product.variants[0];
@@ -123,6 +125,13 @@ export function CartProvider({ children }) {
     setIsCartOpen(true);
   };
 
+  const addComboToCart = (combo) => {
+    if (!combo?.id) return;
+    const weight =
+      combo.variants?.[0]?.weight || `${(combo.items || []).length || 1} Items Pack`;
+    addToCart(combo.id, weight, 1);
+  };
+
   const getItemQuantity = (productId, weight) => {
     const found = cartItems.find((i) => i.productId === productId && i.weight === weight);
     return found ? found.quantity : 0;
@@ -141,6 +150,7 @@ export function CartProvider({ children }) {
         isCartOpen,
         setIsCartOpen,
         addToCart,
+        addComboToCart,
         updateQuantity,
         removeFromCart,
         clearCart,

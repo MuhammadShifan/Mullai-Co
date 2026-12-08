@@ -38,7 +38,7 @@ export default function AdminDashboard() {
     },
     {
       icon: ClipboardList,
-      label: 'Pending Uploaded Lists',
+      label: 'Pending Customers Grocery Lists',
       value: pendingListsCount,
       note: `${uploadedLists.length} total lists received`,
       tone: 'green',

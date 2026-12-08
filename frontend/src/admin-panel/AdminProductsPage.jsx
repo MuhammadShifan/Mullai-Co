@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
 import { resolveImageUrl } from '../utils/api';
+import { compressImageFile } from '../utils/imageCompression';
 import './AdminProductsPage.css';
 
 const EMPTY_SLOT = { url: '', file: null, preview: '' };
@@ -119,9 +120,10 @@ export default function AdminProductsPage() {
     setModalOpen(true);
   };
 
-  const handleSlotFileUpload = (slotIdx, e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const handleSlotFileUpload = async (slotIdx, e) => {
+    const rawFile = e.target.files?.[0];
+    if (!rawFile) return;
+    const file = await compressImageFile(rawFile);
     const reader = new FileReader();
     reader.onload = () => {
       setImageSlots((prev) => {

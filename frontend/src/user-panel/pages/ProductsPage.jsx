@@ -146,9 +146,8 @@ export default function ProductsPage() {
           <button
             type="button"
             onClick={() => handleCategorySelect('all')}
-            className={`btn btn-sm text-start rounded-3 filter-cat-btn ${
-              normalizeKey(selectedCategory) === 'all' ? 'btn-maroon' : 'btn-light text-dark'
-            }`}
+            className={`btn btn-sm text-start rounded-3 filter-cat-btn ${normalizeKey(selectedCategory) === 'all' ? 'btn-maroon' : 'btn-light text-dark'
+              }`}
           >
             All Categories
           </button>
@@ -163,9 +162,8 @@ export default function ProductsPage() {
                 key={cat.id}
                 type="button"
                 onClick={() => handleCategorySelect(catKey)}
-                className={`btn btn-sm text-start rounded-3 filter-cat-btn ${
-                  isSelected ? 'btn-maroon' : 'btn-light text-dark'
-                }`}
+                className={`btn btn-sm text-start rounded-3 filter-cat-btn ${isSelected ? 'btn-maroon' : 'btn-light text-dark'
+                  }`}
               >
                 {cat.nameEn}
               </button>
@@ -210,13 +208,13 @@ export default function ProductsPage() {
             {searchQuery
               ? `Search Results for "${searchQuery}"`
               : filterParam === 'deals'
-              ? "Today's Wholesale Deals"
-              : 'Wholesale Grocery Catalog'}
+                ? "Today's Wholesale Deals"
+                : 'Wholesale Grocery Catalog'}
           </h1>
           <p className="small text-muted mb-0">
             {loading
               ? 'Loading Thanjavur wholesale items...'
-              : `Showing ${catalogProducts.length} of ${totalProducts} items at Thanjavur wholesale prices`}
+              : `Showing ${catalogProducts.length} of ${totalProducts} items`}
           </p>
         </div>
 
@@ -267,7 +265,7 @@ export default function ProductsPage() {
               <h3 className="h5 fw-bold text-dark">No products added yet</h3>
               <p className="small text-muted mt-1 mb-3">
                 The catalog is currently empty. Add products from the Admin Panel or upload your
-                handwritten Maligai list.
+                handwritten Grocery list.
               </p>
               <Link to="/upload-list" className="btn btn-maroon rounded-3 px-4 py-2">
                 Upload Handwritten List

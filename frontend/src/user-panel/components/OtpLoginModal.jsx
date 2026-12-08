@@ -1,10 +1,22 @@
 import React, { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Phone, ShieldCheck, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import './OtpLoginModal.css';
 
 export default function OtpLoginModal() {
-  const { isLoginModalOpen, setIsLoginModalOpen, sendOtp, verifyOtp } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const {
+    isLoginModalOpen,
+    setIsLoginModalOpen,
+    loginPromptMessage,
+    setLoginPromptMessage,
+    loginRedirectTo,
+    setLoginRedirectTo,
+    sendOtp,
+    verifyOtp,
+  } = useAuth();
   const [step, setStep] = useState('phone');
   const [phone, setPhone] = useState('');
   const [name, setName] = useState('');
@@ -57,9 +69,16 @@ export default function OtpLoginModal() {
       setLoading(true);
       setError('');
       await verifyOtp(phone.replace(/\D/g, ''), code, name.trim());
+      const redirectTarget =
+        loginRedirectTo || new URLSearchParams(location.search).get('redirect') || '';
       setStep('phone');
       setOtp(['', '', '', '']);
       setDemoOtpHint('');
+      setLoginPromptMessage('');
+      setLoginRedirectTo('');
+      if (redirectTarget) {
+        navigate(redirectTarget);
+      }
     } catch (err) {
       setError(err.message || 'Invalid OTP');
     } finally {
@@ -71,6 +90,8 @@ export default function OtpLoginModal() {
     setStep('phone');
     setError('');
     setDemoOtpHint('');
+    setLoginPromptMessage('');
+    setLoginRedirectTo('');
     setIsLoginModalOpen(false);
   };
 
@@ -100,6 +121,11 @@ export default function OtpLoginModal() {
         </div>
 
         <div className="p-4">
+          {loginPromptMessage && (
+            <div className="alert alert-warning py-2 px-3 small fw-semibold mb-3">
+              {loginPromptMessage}
+            </div>
+          )}
           {step === 'phone' ? (
             <form onSubmit={handleSendOtp} className="d-flex flex-column gap-3">
               <div>
@@ -125,7 +151,7 @@ export default function OtpLoginModal() {
                     maxLength={10}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="98424 61301"
+                    placeholder="73390 96733"
                     className="form-control fw-semibold"
                     required
                   />

@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { stripEmojis } from '../utils/sanitizeText.js';
 
 const variantSchema = new mongoose.Schema(
   {
@@ -34,6 +35,10 @@ const productSchema = new mongoose.Schema(
 );
 
 productSchema.pre('validate', function (next) {
+  if (typeof this.tamilName === 'string') {
+    this.tamilName = stripEmojis(this.tamilName);
+  }
+
   if (!this.slug && this.englishName) {
     const base = this.englishName
       .toLowerCase()

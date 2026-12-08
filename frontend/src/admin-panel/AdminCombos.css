@@ -1,0 +1,132 @@
+.admin-combo-kpi {
+  border-left: 4px solid var(--brand-maroon);
+}
+
+.admin-combo-kpi.is-gold {
+  border-left-color: var(--brand-gold-dark);
+}
+
+.admin-combo-kpi.is-green {
+  border-left-color: var(--brand-green);
+}
+
+.admin-combo-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 12px;
+  background-color: #fdf9f3;
+  border: 1px solid #ece5df;
+  padding: 6px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.admin-combo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: rgba(17, 24, 39, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.admin-combo-modal {
+  width: 100%;
+  max-width: 860px;
+  max-height: 92vh;
+  background-color: #ffffff;
+  border-radius: 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.admin-combo-modal-header {
+  background: linear-gradient(135deg, #7a1c1c 0%, #5e1414 100%);
+  color: #ffffff;
+  padding: 14px 20px;
+  border-bottom: 2px solid #facc15;
+}
+
+.admin-combo-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.admin-combo-search-results {
+  max-height: 210px;
+  overflow-y: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background-color: #ffffff;
+}
+
+.admin-combo-search-row {
+  padding: 8px 12px;
+  border-bottom: 1px solid #f3f4f6;
+  transition: background-color 0.15s ease;
+}
+
+.admin-combo-search-row:last-child {
+  border-bottom: none;
+}
+
+.admin-combo-search-row:hover {
+  background-color: #fdf2f2;
+}
+
+.admin-combo-pricing-box {
+  background-color: #fef9e7;
+  border: 1px solid rgba(217, 160, 0, 0.45);
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+.admin-combo-drag-card {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease, transform 0.15s ease;
+  border: 2px solid transparent;
+}
+
+.admin-combo-drag-card.is-dragging {
+  opacity: 0.55;
+  transform: scale(0.985);
+}
+
+.admin-combo-drag-card.is-drag-over {
+  border-color: var(--brand-maroon);
+  border-style: dashed;
+  box-shadow: 0 10px 24px rgba(139, 30, 36, 0.16);
+}
+
+.admin-combo-drag-handle {
+  cursor: grab;
+  color: #9ca3af;
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.admin-combo-drag-handle:hover {
+  color: var(--brand-maroon);
+  background-color: #fdf2f2;
+}
+
+.admin-combo-drag-handle:active {
+  cursor: grabbing;
+}
+
+.admin-combo-item-thumb {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background-color: #faf8f6;
+  border: 1px solid #e5e7eb;
+  padding: 2px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+

@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { STORE_INFO } from '../data/storeConfig';
 import { apiRequest, resolveImageUrl } from '../utils/api';
+import { stripEmojis } from '../utils/text';
 
 const StoreContext = createContext(null);
 
@@ -26,7 +27,7 @@ export const normalizeProduct = (p) => {
     id: p._id || p.id,
     slug: p.slug || p._id || p.id,
     nameEn: p.englishName || p.nameEn || '',
-    nameTa: p.tamilName || p.nameTa || '',
+    nameTa: stripEmojis(p.tamilName || p.nameTa || ''),
     brand: p.brand || '',
     category: p.category || '',
     images: resolvedList,
@@ -55,21 +56,75 @@ const normalizeCategory = (cat) => ({
   ...cat,
   id: cat._id || cat.id,
   nameEn: cat.nameEn || cat.name || '',
-  nameTa: cat.nameTa || '',
-  icon: cat.icon || '🛒',
+  nameTa: stripEmojis(cat.nameTa || ''),
   description: cat.description || '',
 });
+
+const normalizeCombo = (c) => {
+  const rawItems = Array.isArray(c.items) ? c.items : [];
+  const items = rawItems.map((it) => ({
+    ...it,
+    tamilName: stripEmojis(it.tamilName || ''),
+  }));
+  const totalMrp = Number(c.totalMrp) || 0;
+  const computedActual = items.reduce(
+    (sum, it) =>
+      sum + Math.max(1, Number(it.qty) || 1) * Math.max(0, Number(it.unitPrice ?? it.unitMrp) || 0),
+    0
+  );
+  const totalActualPrice = Number(c.totalActualPrice) || computedActual || totalMrp;
+  const comboPrice = Number(c.comboPrice) || 0;
+  const packLabel = `${items.length || 1} Items Pack`;
+
+  return {
+    ...c,
+    id: c._id || c.id,
+    isCombo: true,
+    nameEn: c.title || '',
+    nameTa: stripEmojis(c.tamilTitle || ''),
+    idealFor: c.idealFor || c.subtitle || '',
+    badge: c.badge || '',
+    image: resolveImageUrl(c.image),
+    rawImage: c.image || '',
+    items,
+    totalActualPrice,
+    totalMrp,
+    comboPrice,
+    variants: [
+      {
+        weight: packLabel,
+        weightLabel: packLabel,
+        mrp: totalMrp,
+        wholesalePrice: comboPrice,
+      },
+    ],
+  };
+};
 
 const normalizeUploadedList = (item) => ({
   ...item,
   id: item._id || item.id,
   customerName: item.customerName || '',
   mobile: item.mobile || '',
+  deliveryMode: item.deliveryMode || 'Home Delivery',
+  paymentMode: item.paymentMode || 'Online Payment Only',
+  paymentStatus: item.paymentStatus || 'Pending',
+  paymentMethod: item.paymentMethod || '',
+  paidAmount: Number(item.paidAmount) || 0,
+  paidAt: item.paidAt || null,
+  paymentVerifiedAt: item.paymentVerifiedAt || null,
+  paymentRejectionReason: item.paymentRejectionReason || '',
+  utrNumber: item.utrNumber || item.transactionRef || '',
+  paymentScreenshot: resolveImageUrl(item.paymentScreenshot || ''),
   address: item.address || '',
   listImage: resolveImageUrl(item.listImage),
   extraItems: item.extraItems || '',
   status: item.status || 'New',
   estimatedBillAmount: item.estimatedBillAmount ?? '',
+  handoverOtp: item.handoverOtp || '',
+  otpSentAt: item.otpSentAt || null,
+  otpVerified: Boolean(item.otpVerified),
+  otpVerifiedAt: item.otpVerifiedAt || null,
   submittedAt: item.createdAt
     ? new Date(item.createdAt).toLocaleString('en-IN', {
         day: '2-digit',
@@ -156,6 +211,9 @@ export function StoreProvider({ children }) {
   const [categories, setCategories] = useState([]);
   const [categoriesLoading, setCategoriesLoading] = useState(true);
 
+  const [combos, setCombos] = useState([]);
+  const [combosLoading, setCombosLoading] = useState(true);
+
   const [uploadedLists, setUploadedLists] = useState([]);
   const [listsLoading, setListsLoading] = useState(true);
 
@@ -196,6 +254,18 @@ export function StoreProvider({ children }) {
     }
   }, []);
 
+  const refreshCombos = useCallback(async () => {
+    try {
+      setCombosLoading(true);
+      const data = await apiRequest('/combos');
+      setCombos(Array.isArray(data) ? data.map(normalizeCombo) : []);
+    } catch {
+      setCombos([]);
+    } finally {
+      setCombosLoading(false);
+    }
+  }, []);
+
   const refreshUploadedLists = useCallback(async () => {
     let hasAdminToken = false;
     try {
@@ -222,8 +292,9 @@ export function StoreProvider({ children }) {
   useEffect(() => {
     refreshProducts();
     refreshCategories();
+    refreshCombos();
     refreshUploadedLists();
-  }, [refreshProducts, refreshCategories, refreshUploadedLists]);
+  }, [refreshProducts, refreshCategories, refreshCombos, refreshUploadedLists]);
 
   const addProduct = async (productData) => {
     const body = buildProductPayload(productData);
@@ -281,6 +352,8 @@ export function StoreProvider({ children }) {
     const fd = new FormData();
     fd.append('customerName', listData.customerName);
     fd.append('mobile', listData.mobile);
+    fd.append('deliveryMode', listData.deliveryMode || 'Home Delivery');
+    fd.append('paymentMode', 'Online Payment Only');
     fd.append('address', listData.address || '');
     fd.append('extraItems', listData.extraItems || '');
     if (imageFile) {
@@ -326,10 +399,13 @@ export function StoreProvider({ children }) {
         productsError,
         categories,
         categoriesLoading,
+        combos,
+        combosLoading,
         uploadedLists,
         listsLoading,
         refreshProducts,
         refreshCategories,
+        refreshCombos,
         refreshUploadedLists,
         addProduct,
         updateProduct,

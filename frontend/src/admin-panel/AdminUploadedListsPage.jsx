@@ -1,17 +1,21 @@
 import React, { useState } from 'react';
 import {
+  Check,
   Download,
   FileText,
+  Image as ImageIcon,
   MapPin,
   MessageCircle,
   Phone,
   RotateCcw,
+  Search,
   Trash2,
   X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
 import { useStore } from '../context/StoreContext';
+import { apiRequest } from '../utils/api';
 import './AdminUploadedListsPage.css';
 
 const STATUS_OPTIONS = ['New', 'Bill Sent', 'Packed', 'Delivered'];
@@ -36,20 +40,34 @@ export default function AdminUploadedListsPage() {
   const {
     uploadedLists,
     listsLoading,
+    refreshUploadedLists,
     updateUploadedListStatus,
     updateUploadedListBill,
     deleteUploadedList,
   } = useStore();
   const [statusFilter, setStatusFilter] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
   const [lightboxItem, setLightboxItem] = useState(null);
   const [zoomPct, setZoomPct] = useState(100);
   const [billDrafts, setBillDrafts] = useState({});
+  const [sendingOtpId, setSendingOtpId] = useState('');
+  const [otpInputs, setOtpInputs] = useState({});
+  const [otpErrors, setOtpErrors] = useState({});
+  const [verifyingOtpId, setVerifyingOtpId] = useState('');
+  const [processingPaymentId, setProcessingPaymentId] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
 
-  const filteredLists =
-    statusFilter === 'All'
-      ? uploadedLists
-      : uploadedLists.filter((l) => l.status === statusFilter);
+  const filteredLists = uploadedLists.filter((l) => {
+    const matchesStatus = statusFilter === 'All' || l.status === statusFilter;
+    if (!matchesStatus) return false;
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return true;
+    const shortId = `#${String(l.id || '').slice(-6).toLowerCase()}`;
+    const haystack = `${l.customerName || ''} ${shortId} ${l.id || ''} ${l.mobile || ''} ${
+      l.address || ''
+    } ${l.extraItems || ''}`.toLowerCase();
+    return haystack.includes(q);
+  });
 
   const openLightbox = (item) => {
     setLightboxItem(item);
@@ -94,23 +112,144 @@ export default function AdminUploadedListsPage() {
     }
   };
 
-  const handleSendWhatsAppBill = async (item) => {
-    const currentAmount =
+  const handleSendWhatsAppOtp = async (item) => {
+    const rawAmount =
       billDrafts[item.id] !== undefined ? billDrafts[item.id] : item.estimatedBillAmount;
-    if (billDrafts[item.id] !== undefined) {
-      await handleBillSave(item.id, currentAmount);
+    const numericAmount = Number(rawAmount);
+    const billAmount = Number.isFinite(numericAmount) && numericAmount > 0 ? numericAmount : 0;
+
+    try {
+      setErrorMsg('');
+      setSendingOtpId(item.id);
+
+      const res = await apiRequest(`/uploaded-lists/${item.id}/send-otp`, {
+        method: 'POST',
+        body: billAmount > 0 ? { estimatedAmount: billAmount } : {},
+        tokenType: 'admin',
+      });
+
+      const otp = res?.otp;
+      if (!otp) {
+        throw new Error('Failed to generate Security OTP');
+      }
+
+      await refreshUploadedLists();
+
+      const digits = String(item.mobile || '').replace(/\D/g, '');
+      const cleanPhone = digits.length === 10 ? `91${digits}` : digits;
+      const shortId = String(item.id || '').slice(-6).toUpperCase();
+      const deliveryLabel = item.deliveryMode || 'Store Pickup';
+
+      const whatsappMessage = `Vanakkam ${item.customerName},
+Greetings from Mullai & Co (Keelavasal, Thanjavur)!
+
+Your Grocery List (#${shortId}) is ready for ${deliveryLabel}.${
+        billAmount > 0
+          ? `\nEstimated Wholesale Bill: ₹${billAmount} (Online Payment Only - No Cash on Delivery)`
+          : ''
+      }
+Your Handover Security OTP: *${otp}*
+
+Please share your Name and this 4-digit OTP at our Kollupettai Shop Counter / Delivery Partner when collecting your groceries.`;
+
+      window.open(
+        `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappMessage)}`,
+        '_blank',
+        'noopener,noreferrer'
+      );
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to send Security OTP via WhatsApp');
+    } finally {
+      setSendingOtpId('');
     }
+  };
 
-    const amountText = currentAmount ? `₹${currentAmount}` : 'being prepared';
-    const message = encodeURIComponent(
-      `Vanakkam ${item.customerName}! Thank you for sending your Maligai list to Mullai & Co, Thanjavur.\nYour wholesale-priced estimated bill is ${amountText}.\nReply YES to confirm delivery to: ${item.address || 'Thanjavur'}.`
+  const handleApproveListPayment = async (item) => {
+    try {
+      setErrorMsg('');
+      setProcessingPaymentId(item.id);
+      const res = await apiRequest(`/grocery-lists/${item.id}/approve-payment`, {
+        method: 'POST',
+        tokenType: 'admin',
+      });
+      await refreshUploadedLists();
+
+      const otp = res?.otp;
+      if (otp) {
+        const digits = String(item.mobile || '').replace(/\D/g, '');
+        const cleanPhone = digits.length === 10 ? `91${digits}` : digits;
+        const shortId = String(item.id || '').slice(-6).toUpperCase();
+        const deliveryLabel = item.deliveryMode || 'Store Pickup';
+
+        const whatsappMessage = `Vanakkam ${item.customerName},
+Greetings from Mullai & Co (Keelavasal, Thanjavur)!
+
+Your UPI Payment of ₹${Number(item.paidAmount || 0).toLocaleString('en-IN')} (UTR: ${
+          item.utrNumber || 'Verified'
+        }) for Grocery List (#${shortId} • ${deliveryLabel}) is *VERIFIED & APPROVED*.
+Your Handover Security OTP: *${otp}*
+
+Please share your Name and this 4-digit OTP at handover.`;
+
+        window.open(
+          `https://wa.me/${cleanPhone}?text=${encodeURIComponent(whatsappMessage)}`,
+          '_blank',
+          'noopener,noreferrer'
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to approve list payment');
+    } finally {
+      setProcessingPaymentId('');
+    }
+  };
+
+  const handleRejectListPayment = async (item) => {
+    const reason = window.prompt(
+      `Reject UTR ${item.utrNumber || ''} for ${item.customerName}? Optional reason:`,
+      'Invalid or unverified UPI UTR. Please submit a valid 12-digit UTR.'
     );
-    const cleanedPhone = item.mobile.replace(/\D/g, '');
-    const waPhone = cleanedPhone.startsWith('91') ? cleanedPhone : `91${cleanedPhone}`;
-    window.open(`https://wa.me/${waPhone}?text=${message}`, '_blank', 'noopener,noreferrer');
+    if (reason === null) return;
+    try {
+      setErrorMsg('');
+      setProcessingPaymentId(item.id);
+      await apiRequest(`/grocery-lists/${item.id}/reject-payment`, {
+        method: 'POST',
+        body: { reason },
+        tokenType: 'admin',
+      });
+      await refreshUploadedLists();
+    } catch (err) {
+      setErrorMsg(err.message || 'Failed to reject list payment');
+    } finally {
+      setProcessingPaymentId('');
+    }
+  };
 
-    if (item.status === 'New') {
-      await handleStatusChange(item.id, 'Bill Sent');
+  const handleInlineOtpChange = async (itemId, rawValue) => {
+    const digits = String(rawValue || '').replace(/\D/g, '').slice(0, 4);
+    setOtpInputs((prev) => ({ ...prev, [itemId]: digits }));
+    setOtpErrors((prev) => ({ ...prev, [itemId]: '' }));
+
+    if (digits.length === 4) {
+      try {
+        setVerifyingOtpId(itemId);
+        await apiRequest(`/uploaded-lists/${itemId}/verify-otp`, {
+          method: 'POST',
+          body: { otp: digits },
+          tokenType: 'admin',
+        });
+        setOtpInputs((prev) => ({ ...prev, [itemId]: '' }));
+        await refreshUploadedLists();
+      } catch (err) {
+        setOtpErrors((prev) => ({
+          ...prev,
+          [itemId]: err.message || "Invalid OTP — check customer's WhatsApp",
+        }));
+        setOtpInputs((prev) => ({ ...prev, [itemId]: '' }));
+      } finally {
+        setVerifyingOtpId('');
+      }
     }
   };
 
@@ -118,10 +257,35 @@ export default function AdminUploadedListsPage() {
     <div className="d-flex flex-column gap-4">
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
-          <h2 className="h4 fw-bold text-maroon mb-1">Uploaded Grocery Lists</h2>
+          <h2 className="h4 fw-bold text-maroon mb-1">Customers Grocery Lists</h2>
           <p className="small text-muted mb-0">
             Synced with MongoDB ({uploadedLists.length} lists received)
           </p>
+        </div>
+      </div>
+
+      <div className="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center justify-content-between gap-2">
+        <div className="input-group input-group-sm" style={{ maxWidth: 460 }}>
+          <span className="input-group-text bg-white">
+            <Search size={14} className="text-muted" />
+          </span>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Search by Customer Name, List ID (#87C53B), Mobile Number, or Address..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => setSearchQuery('')}
+              aria-label="Clear search"
+            >
+              <X size={14} />
+            </button>
+          )}
         </div>
 
         <div className="d-flex flex-wrap gap-1">
@@ -130,15 +294,20 @@ export default function AdminUploadedListsPage() {
               key={st}
               type="button"
               onClick={() => setStatusFilter(st)}
-              className={`btn btn-sm rounded-3 fw-bold ${
-                statusFilter === st ? 'btn-maroon' : 'btn-light border text-dark'
-              }`}
+              className={`btn btn-sm rounded-3 fw-bold ${statusFilter === st ? 'btn-maroon' : 'btn-light border text-dark'
+                }`}
             >
               {st}
             </button>
           ))}
         </div>
       </div>
+
+      {searchQuery.trim() && (
+        <div className="small text-muted fw-semibold">
+          Showing {filteredLists.length} matching {filteredLists.length === 1 ? 'list' : 'lists'}
+        </div>
+      )}
 
       {errorMsg && (
         <div className="alert alert-danger py-2 small fw-semibold mb-0">{errorMsg}</div>
@@ -151,7 +320,7 @@ export default function AdminUploadedListsPage() {
       ) : filteredLists.length === 0 ? (
         <div className="mullai-card p-5 text-center">
           <FileText size={32} className="text-maroon mb-2" />
-          <h3 className="h6 fw-bold text-dark">No Uploaded Lists Found</h3>
+          <h3 className="h6 fw-bold text-dark">No Customers Grocery Lists Found</h3>
           <p className="small text-muted mb-0">
             Lists submitted by customers on /upload-list will appear here automatically.
           </p>
@@ -205,6 +374,41 @@ export default function AdminUploadedListsPage() {
                         <span className={`badge rounded-pill ${getStatusBadgeClass(item.status)}`}>
                           {item.status}
                         </span>
+                        <span className="badge rounded-pill bg-gold text-maroon">
+                          {item.deliveryMode || 'Home Delivery'}
+                        </span>
+                        {item.paymentStatus === 'Paid' ? (
+                          <span className="badge rounded-pill bg-leaf-green-light text-leaf-green fw-bold">
+                            ✓ Paid (₹{Number(item.paidAmount || 0).toLocaleString('en-IN')} •{' '}
+                            {item.utrNumber ? `UTR ${item.utrNumber}` : item.paymentMethod || 'UPI'})
+                          </span>
+                        ) : item.paymentStatus === 'Verification Pending' ? (
+                          <span className="badge rounded-pill bg-warning-subtle text-warning-emphasis border border-warning fw-bold">
+                            Verify UPI Payment • UTR: {item.utrNumber || 'N/A'} (₹
+                            {Number(item.paidAmount || 0).toLocaleString('en-IN')})
+                          </span>
+                        ) : item.paymentStatus === 'Rejected' ? (
+                          <span className="badge rounded-pill bg-danger-subtle text-danger fw-bold">
+                            UTR Rejected ({item.utrNumber || 'Invalid'})
+                          </span>
+                        ) : (
+                          <span className="badge rounded-pill bg-light text-dark border">
+                            {item.paymentMode || 'Online Payment Only'}
+                          </span>
+                        )}
+                        {item.otpVerified ? (
+                          <span className="badge rounded-pill bg-leaf-green-light text-leaf-green fw-bold">
+                            ✓ OTP Verified
+                          </span>
+                        ) : item.otpSentAt ? (
+                          <span className="badge rounded-pill bg-gold text-maroon fw-bold">
+                            OTP Sent ✓
+                          </span>
+                        ) : (
+                          <span className="badge rounded-pill bg-gold-light text-maroon border border-warning">
+                            Pending Handover OTP
+                          </span>
+                        )}
                       </div>
 
                       <h3 className="h6 fw-bold text-dark mb-0">{item.customerName}</h3>
@@ -289,14 +493,106 @@ export default function AdminUploadedListsPage() {
                         />
                       </div>
 
-                      <button
-                        type="button"
-                        onClick={() => handleSendWhatsAppBill(item)}
-                        className="btn btn-leaf-green btn-sm w-100 rounded-3 py-2 mt-1 d-flex align-items-center justify-content-center gap-2"
-                      >
-                        <MessageCircle size={15} />
-                        Send Bill via WhatsApp
-                      </button>
+                      {item.paymentStatus === 'Verification Pending' && (
+                        <div className="p-2 rounded-3 bg-warning-subtle border border-warning d-flex flex-column gap-2">
+                          <div className="small fw-bold text-warning-emphasis">
+                            Verify UPI Payment • UTR: {item.utrNumber || 'N/A'} (₹
+                            {Number(item.paidAmount || 0).toLocaleString('en-IN')})
+                          </div>
+                          {item.paymentScreenshot && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                openLightbox({
+                                  customerName: `${item.customerName} — Payment Screenshot`,
+                                  listImage: item.paymentScreenshot,
+                                })
+                              }
+                              className="btn btn-light btn-sm border d-inline-flex align-items-center gap-1 align-self-start"
+                              style={{ fontSize: '0.72rem' }}
+                            >
+                              <ImageIcon size={13} className="text-maroon" />
+                              View Payment Screenshot
+                            </button>
+                          )}
+                          <div className="d-flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={processingPaymentId === item.id}
+                              onClick={() => handleApproveListPayment(item)}
+                              className="btn btn-leaf-green btn-sm rounded-3 fw-bold d-inline-flex align-items-center gap-1"
+                            >
+                              <Check size={14} />
+                              {processingPaymentId === item.id
+                                ? 'Approving...'
+                                : 'Approve Payment & Send OTP ✓'}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={processingPaymentId === item.id}
+                              onClick={() => handleRejectListPayment(item)}
+                              className="btn btn-outline-danger btn-sm rounded-3 fw-bold"
+                            >
+                              Reject UTR
+                            </button>
+                          </div>
+                        </div>
+                      )}
+
+                      {item.otpVerified ? (
+                        <div className="p-2 rounded-3 bg-leaf-green-light border border-success-subtle text-center text-leaf-green small fw-bold">
+                          ✓ OTP Verified • Delivered
+                        </div>
+                      ) : (
+                        <>
+                          {item.otpSentAt && (
+                            <div className="p-2 rounded-3 bg-light border d-flex flex-column gap-1">
+                              <label className="form-label small fw-bold text-maroon mb-0">
+                                Enter 4-Digit Customer OTP
+                              </label>
+                              <div className="d-flex align-items-center gap-2">
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  maxLength={4}
+                                  disabled={verifyingOtpId === item.id}
+                                  value={otpInputs[item.id] || ''}
+                                  onChange={(e) => handleInlineOtpChange(item.id, e.target.value)}
+                                  placeholder="4-digit OTP"
+                                  className="form-control form-control-sm fw-bold text-center rounded-3"
+                                  style={{ letterSpacing: '0.2em' }}
+                                />
+                                {verifyingOtpId === item.id && (
+                                  <span
+                                    className="spinner-border spinner-border-sm text-maroon flex-shrink-0"
+                                    role="status"
+                                    aria-label="Verifying OTP"
+                                  />
+                                )}
+                              </div>
+                              {otpErrors[item.id] && (
+                                <div className="text-danger fw-semibold" style={{ fontSize: '0.73rem' }}>
+                                  {otpErrors[item.id]}
+                                </div>
+                              )}
+                            </div>
+                          )}
+
+                          <button
+                            type="button"
+                            disabled={sendingOtpId === item.id}
+                            onClick={() => handleSendWhatsAppOtp(item)}
+                            className="btn btn-leaf-green btn-sm w-100 rounded-3 py-2 mt-1 d-flex align-items-center justify-content-center gap-2"
+                          >
+                            <MessageCircle size={15} />
+                            {sendingOtpId === item.id
+                              ? 'Generating OTP...'
+                              : item.otpSentAt
+                              ? 'Resend OTP'
+                              : 'Send OTP via WhatsApp'}
+                          </button>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Check, Minus, Plus } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { stripEmojis } from '../../utils/text';
 import './ProductCard.css';
 
 export default function ProductCard({ product }) {
@@ -51,7 +52,11 @@ export default function ProductCard({ product }) {
           </p>
           <Link to={`/product/${product.slug || product.id}`} className="text-decoration-none">
             <h3 className="fw-bold text-dark mb-0 product-title">{product.nameEn}</h3>
-            <p className="mb-0 font-tamil text-muted product-title-ta">{product.nameTa}</p>
+            {stripEmojis(product.nameTa) && (
+              <p className="mb-0 font-tamil text-muted product-title-ta">
+                {stripEmojis(product.nameTa)}
+              </p>
+            )}
           </Link>
         </div>
 

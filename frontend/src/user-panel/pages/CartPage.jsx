@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Minus, Plus, ShoppingBag, Trash2, Truck } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from '../components/PriceBreakdown';
 import './CartPage.css';
@@ -17,6 +18,7 @@ export default function CartPage() {
     updateQuantity,
     removeFromCart,
   } = useCart();
+  const { isAuthenticated, openLoginModal } = useAuth();
 
   const deliveryFee =
     subtotal === 0 || subtotal >= STORE_INFO.freeDeliveryThreshold
@@ -153,6 +155,15 @@ export default function CartPage() {
 
             <Link
               to="/checkout"
+              onClick={(e) => {
+                if (!isAuthenticated) {
+                  e.preventDefault();
+                  openLoginModal({
+                    message: 'Please login with your mobile number to complete your order',
+                    redirectTo: '/checkout',
+                  });
+                }
+              }}
               className="btn btn-maroon w-100 rounded-3 py-2 d-flex align-items-center justify-content-center gap-2"
             >
               Proceed to Checkout <ArrowRight size={16} />

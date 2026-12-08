@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  Banknote,
   CheckCircle2,
   CreditCard,
+  Lock,
   MapPin,
   Smartphone,
   Store,
@@ -14,12 +14,13 @@ import { useAuth } from '../../context/AuthContext';
 import { useDelivery } from '../../context/DeliveryContext';
 import { STORE_INFO, THANJAVUR_PINCODES } from '../../data/storeConfig';
 import PriceBreakdown from '../components/PriceBreakdown';
+import AutoUpiPayBox from '../components/AutoUpiPayBox';
 import './CheckoutPage.css';
 
 export default function CheckoutPage() {
   const navigate = useNavigate();
   const { cartItems, subtotal, totalMrp, wholesaleSavings, clearCart } = useCart();
-  const { user, addresses, createOrder } = useAuth();
+  const { user, isAuthenticated, openLoginModal, addresses, createOrder } = useAuth();
   const {
     pincode,
     checkPincode,
@@ -36,9 +37,91 @@ export default function CheckoutPage() {
     addresses[0] ? `${addresses[0].street}, ${addresses[0].area}` : ''
   );
   const [landmark, setLandmark] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState('UPI');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
+  const [pendingOrder, setPendingOrder] = useState(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) {
+      openLoginModal({
+        message: 'Please login with your mobile number to complete your order',
+        redirectTo: '/checkout',
+      });
+    }
+  }, [isAuthenticated, openLoginModal]);
+
+  useEffect(() => {
+    if (isAuthenticated && user) {
+      setCustomerName((prev) => prev || user.name || addresses[0]?.name || '');
+      setPhone((prev) => prev || user.phone || addresses[0]?.phone || '');
+    }
+  }, [isAuthenticated, user, addresses]);
+
+  if (!isAuthenticated) {
+    return (
+      <div className="container py-5 text-center" style={{ maxWidth: 520 }}>
+        <div className="mullai-card p-4 p-md-5 d-flex flex-column align-items-center gap-3">
+          <div className="rounded-circle bg-maroon-light text-maroon p-3">
+            <Lock size={28} />
+          </div>
+          <h1 className="h5 fw-bold text-dark mb-0">
+            Please login with your mobile number to complete your order
+          </h1>
+          <p className="small text-muted mb-0">
+            Your cart items are safely saved. Verify your mobile OTP to proceed to checkout.
+          </p>
+          <button
+            type="button"
+            onClick={() =>
+              openLoginModal({
+                message: 'Please login with your mobile number to complete your order',
+                redirectTo: '/checkout',
+              })
+            }
+            className="btn btn-maroon rounded-3 px-4 py-2 fw-bold"
+          >
+            Login with Mobile OTP
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  if (pendingOrder) {
+    return (
+      <div className="container-xl py-4" style={{ maxWidth: 820 }}>
+        <div className="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+          <h1 className="h4 fw-bold text-maroon mb-0">Complete UPI Payment</h1>
+          <Link to="/my-orders" className="btn btn-outline-maroon btn-sm rounded-3 fw-bold">
+            Go to My Orders
+          </Link>
+        </div>
+        <AutoUpiPayBox
+          paymentRefCode={pendingOrder.paymentRefCode}
+          amount={pendingOrder.payableAmount}
+          customerName={pendingOrder.customer?.fullName}
+          referenceDisplayId={pendingOrder.orderId}
+          summaryNode={
+            <div className="p-3 rounded-3 bg-white border small d-flex flex-column gap-2">
+              <div className="fw-bold text-maroon">Order Summary ({pendingOrder.orderId})</div>
+              {(pendingOrder.items || []).map((it, idx) => (
+                <div key={idx} className="d-flex justify-content-between">
+                  <span>
+                    {it.englishName} ({it.weightLabel}) × {it.quantity}
+                  </span>
+                  <span className="fw-bold">₹{it.wholesalePrice * it.quantity}</span>
+                </div>
+              ))}
+              <div className="d-flex justify-content-between border-top pt-2 fw-bold text-dark">
+                <span>Total Paid ({pendingOrder.deliveryType})</span>
+                <span className="text-maroon">₹{pendingOrder.payableAmount}</span>
+              </div>
+            </div>
+          }
+        />
+      </div>
+    );
+  }
 
   if (cartItems.length === 0) {
     return (
@@ -93,7 +176,7 @@ export default function CheckoutPage() {
       totalSavings: wholesaleSavings,
       deliveryCharge: deliveryFee,
       payableAmount: finalTotal,
-      paymentMethod,
+      paymentMethod: 'UPI',
     };
 
     try {
@@ -101,7 +184,7 @@ export default function CheckoutPage() {
       setOrderError('');
       const created = await createOrder(orderPayload);
       clearCart();
-      navigate(`/order-confirmation/${created.orderId}`, { state: { order: created } });
+      setPendingOrder(created);
     } catch (err) {
       setOrderError(err.message || 'Failed to place order. Please try again.');
     } finally {
@@ -292,29 +375,17 @@ export default function CheckoutPage() {
           </div>
 
           {/* 3. Payment Method */}
-          <div className="mullai-card p-4 d-flex flex-column gap-3">
-            <h2 className="h6 fw-bold text-dark mb-0">3. Payment Method</h2>
-            <div className="row g-3">
-              {[
-                { id: 'UPI', label: 'UPI (GPay / PhonePe)', icon: Smartphone, sub: 'Instant & Zero Fee' },
-                { id: 'Card', label: 'Debit / Credit Card', icon: CreditCard, sub: 'Visa, Master, RuPay' },
-                { id: 'COD', label: 'Cash on Delivery', icon: Banknote, sub: 'Pay at doorstep / pickup' },
-              ].map((m) => (
-                <div key={m.id} className="col-12 col-sm-4">
-                  <button
-                    type="button"
-                    onClick={() => setPaymentMethod(m.id)}
-                    className={`w-100 p-3 rounded-3 text-start checkout-option-card ${
-                      paymentMethod === m.id ? 'is-maroon-active' : ''
-                    }`}
-                  >
-                    <m.icon size={19} className="text-maroon mb-2" />
-                    <div className="small fw-bold text-dark">{m.label}</div>
-                    <div className="text-muted checkout-sub-text">{m.sub}</div>
-                  </button>
-                </div>
-              ))}
+          <div className="mullai-card p-4 d-flex flex-column gap-2">
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <h2 className="h6 fw-bold text-dark mb-0">3. Instant Shop UPI QR Payment</h2>
+              <span className="badge rounded-pill bg-gold text-maroon small">
+                Online Payment Only — ₹0 Gateway Fee
+              </span>
             </div>
+            <p className="small text-muted mb-0">
+              Click <strong>Proceed to Pay</strong> below to generate your unique Shop UPI QR &amp;
+              GPay / PhonePe one-tap link. Your order confirms automatically once payment arrives.
+            </p>
           </div>
         </div>
 
@@ -350,9 +421,9 @@ export default function CheckoutPage() {
             <button
               type="submit"
               disabled={placingOrder}
-              className="btn btn-leaf-green w-100 rounded-3 py-2 shadow-sm"
+              className="btn btn-maroon w-100 rounded-3 py-2 fw-bold shadow-sm"
             >
-              {placingOrder ? 'Placing Order...' : `Confirm Order • ₹${finalTotal}`}
+              {placingOrder ? 'Generating UPI QR...' : `Proceed to Pay • ₹${finalTotal}`}
             </button>
           </div>
         </aside>

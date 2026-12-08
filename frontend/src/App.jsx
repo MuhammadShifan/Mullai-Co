@@ -11,13 +11,16 @@ import MobileBottomNav from './user-panel/components/MobileBottomNav';
 import StickyCartBar from './user-panel/components/StickyCartBar';
 import CartDrawer from './user-panel/components/CartDrawer';
 import OtpLoginModal from './user-panel/components/OtpLoginModal';
+import MullaiAssistant from './user-panel/components/MullaiAssistant';
 import HomePage from './user-panel/pages/HomePage';
+import MonthlyCombosPage from './user-panel/pages/MonthlyCombosPage';
 import ProductsPage from './user-panel/pages/ProductsPage';
 import ProductDetailPage from './user-panel/pages/ProductDetailPage';
 import CartPage from './user-panel/pages/CartPage';
 import CheckoutPage from './user-panel/pages/CheckoutPage';
 import OrderConfirmationPage from './user-panel/pages/OrderConfirmationPage';
 import UploadListPage from './user-panel/pages/UploadListPage';
+import ListPaymentPage from './user-panel/pages/ListPaymentPage';
 import MyOrdersPage from './user-panel/pages/MyOrdersPage';
 import ContactPage from './user-panel/pages/ContactPage';
 import LegalPage from './user-panel/pages/LegalPage';
@@ -29,6 +32,8 @@ import AdminProductsPage from './admin-panel/AdminProductsPage';
 import AdminUploadedListsPage from './admin-panel/AdminUploadedListsPage';
 import AdminOrdersPage from './admin-panel/AdminOrdersPage';
 import AdminCategoriesPage from './admin-panel/AdminCategoriesPage';
+import AdminCombos from './admin-panel/AdminCombos';
+import AdminPayments from './admin-panel/AdminPayments';
 import AdminSecurityPage from './admin-panel/AdminSecurityPage';
 import './App.css';
 
@@ -52,6 +57,7 @@ function UserPanelLayout() {
       <MobileBottomNav />
       <CartDrawer />
       <OtpLoginModal />
+      <MullaiAssistant />
     </div>
   );
 }
@@ -80,13 +86,16 @@ export default function App() {
                     <Route path="products" element={<AdminProductsPage />} />
                     <Route path="uploaded-lists" element={<AdminUploadedListsPage />} />
                     <Route path="orders" element={<AdminOrdersPage />} />
+                    <Route path="payments" element={<AdminPayments />} />
                     <Route path="categories" element={<AdminCategoriesPage />} />
+                    <Route path="combos" element={<AdminCombos />} />
                     <Route path="security" element={<AdminSecurityPage />} />
                   </Route>
 
                   {/* User Panel Routes */}
                   <Route element={<UserPanelLayout />}>
                     <Route path="/" element={<HomePage />} />
+                    <Route path="/monthly-combos" element={<MonthlyCombosPage />} />
                     <Route path="/products" element={<ProductsPage />} />
                     <Route path="/category/:slug" element={<ProductsPage />} />
                     <Route path="/product/:id" element={<ProductDetailPage />} />
@@ -94,6 +103,7 @@ export default function App() {
                     <Route path="/checkout" element={<CheckoutPage />} />
                     <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
                     <Route path="/upload-list" element={<UploadListPage />} />
+                    <Route path="/list-payment/:listId" element={<ListPaymentPage />} />
                     <Route path="/my-orders" element={<MyOrdersPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />

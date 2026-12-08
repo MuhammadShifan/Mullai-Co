@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
+import { useAuth } from '../../context/AuthContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from './PriceBreakdown';
 import './CartDrawer.css';
@@ -20,6 +21,7 @@ export default function CartDrawer() {
     updateQuantity,
     removeFromCart,
   } = useCart();
+  const { isAuthenticated, openLoginModal } = useAuth();
 
   if (!isCartOpen) return null;
 
@@ -39,7 +41,7 @@ export default function CartDrawer() {
           <div className="d-flex align-items-center gap-2">
             <ShoppingBag size={20} className="text-gold" />
             <div>
-              <h2 className="h6 fw-bold mb-0 text-white">Your Maligai Cart</h2>
+              <h2 className="h6 fw-bold mb-0 text-white">Your Grocery Cart</h2>
               <p className="mb-0 cart-drawer-sub">
                 {itemCount} {itemCount === 1 ? 'item' : 'items'} • Wholesale Rates Applied
               </p>
@@ -84,7 +86,7 @@ export default function CartDrawer() {
               </div>
               <h3 className="h6 fw-bold text-dark">Your cart is empty</h3>
               <p className="small text-muted mx-auto cart-empty-copy">
-                Add Ponni Rice, Toor Dal, Chekku Oil, or Monthly Maligai Combos at wholesale prices.
+                Add Ponni Rice, Toor Dal, Chekku Oil, or Monthly Grocery Combos at wholesale prices.
               </p>
               <Link
                 to="/products"
@@ -197,7 +199,16 @@ export default function CartDrawer() {
               <div className="col-6">
                 <Link
                   to="/checkout"
-                  onClick={() => setIsCartOpen(false)}
+                  onClick={(e) => {
+                    setIsCartOpen(false);
+                    if (!isAuthenticated) {
+                      e.preventDefault();
+                      openLoginModal({
+                        message: 'Please login with your mobile number to complete your order',
+                        redirectTo: '/checkout',
+                      });
+                    }
+                  }}
                   className="btn btn-maroon w-100 rounded-3 py-2"
                 >
                   Checkout →

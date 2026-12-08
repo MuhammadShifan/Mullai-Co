@@ -9,7 +9,7 @@ const LEGAL_CONTENT = {
     sections: [
       {
         heading: 'Information We Collect',
-        body: `${STORE_INFO.nameEn} collects only your name, mobile number, delivery address, and uploaded maligai list photos solely to fulfill your Thanjavur grocery orders and provide WhatsApp order updates.`,
+        body: `${STORE_INFO.nameEn} collects only your name, mobile number, delivery address, and uploaded Grocery list photos solely to fulfill your Thanjavur grocery orders and provide WhatsApp order updates.`,
       },
       {
         heading: 'Data Protection',

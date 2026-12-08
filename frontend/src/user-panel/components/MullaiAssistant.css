@@ -1,0 +1,476 @@
+.mullai-launcher {
+  position: fixed;
+  right: 14px;
+  bottom: 78px;
+  z-index: 1035;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--brand-gold);
+  background: linear-gradient(135deg, var(--brand-maroon) 0%, var(--brand-maroon-dark) 100%);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.86rem;
+  box-shadow: 0 10px 26px rgba(110, 21, 26, 0.35);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  transition: box-shadow 0.2s ease, bottom 0.22s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mullai-launcher.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  box-shadow: 0 16px 34px rgba(110, 21, 26, 0.48);
+}
+
+.mullai-launcher-grip {
+  opacity: 0.65;
+  display: inline-flex;
+  align-items: center;
+  margin-left: -2px;
+}
+
+.mullai-launcher.has-sticky-cart {
+  bottom: 148px;
+}
+
+.mullai-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(110, 21, 26, 0.42);
+}
+
+.mullai-launcher:active {
+  transform: scale(0.97);
+}
+
+.mullai-launcher-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--brand-gold);
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.mullai-mascot-img {
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .mullai-launcher,
+  .mullai-launcher.has-sticky-cart {
+    right: 24px;
+    bottom: 24px;
+    padding: 11px 18px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Chat Window */
+.mullai-chat-window {
+  position: fixed;
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1040;
+  width: 85vw;
+  max-width: 330px;
+  height: 68vh;
+  min-height: 460px;
+  max-height: 580px;
+  display: flex;
+  flex-direction: column;
+  background-color: #ffffff;
+  border-radius: 18px;
+  border: 1px solid rgba(139, 30, 36, 0.18);
+  box-shadow: 0 20px 48px rgba(17, 24, 39, 0.24);
+  overflow: hidden;
+  animation: mullaiWindowIn 0.22s ease-out;
+}
+
+.mullai-chat-window.has-sticky-cart {
+  bottom: 84px;
+  max-height: calc(100dvh - 104px);
+}
+
+@media (min-width: 640px) {
+  .mullai-chat-window,
+  .mullai-chat-window.has-sticky-cart {
+    left: auto;
+    right: 16px;
+    bottom: 16px;
+    width: 350px;
+    max-width: 350px;
+    height: 540px;
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+@keyframes mullaiWindowIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.mullai-chat-header {
+  background: linear-gradient(135deg, var(--brand-maroon) 0%, var(--brand-maroon-dark) 100%);
+  color: #ffffff;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 2px solid var(--brand-gold);
+}
+
+.mullai-avatar {
+  width: 38px;
+  height: 38px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.mullai-avatar-img {
+  width: 100%;
+  height: 100%;
+  padding: 2px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--brand-gold);
+  object-fit: contain;
+  object-position: center;
+  display: block;
+}
+
+.mullai-online-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  border: 2px solid var(--brand-maroon-dark);
+  position: absolute;
+  bottom: -1px;
+  right: -1px;
+}
+
+.mullai-header-title {
+  font-weight: 700;
+  font-size: 0.96rem;
+  line-height: 1.15;
+}
+
+.mullai-header-subtitle {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.mullai-header-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.mullai-header-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.mullai-chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+  background-color: #faf8f6;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mullai-msg-row {
+  display: flex;
+  flex-direction: column;
+  max-width: 88%;
+}
+
+.mullai-msg-row.is-user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.mullai-msg-row.is-bot {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.mullai-bot-msg-wrap {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.mullai-bot-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid var(--brand-gold);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.mullai-msg-bubble {
+  padding: 10px 13px;
+  border-radius: 14px;
+  font-size: 0.84rem;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.mullai-msg-row.is-user .mullai-msg-bubble {
+  background-color: var(--brand-maroon);
+  color: #ffffff;
+  border-bottom-right-radius: 4px;
+}
+
+.mullai-msg-row.is-bot .mullai-msg-bubble {
+  background-color: #ffffff;
+  color: var(--ink-primary);
+  border: 1px solid #eadfd8;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+/* Quick Chips */
+.mullai-chips-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.mullai-chip-btn {
+  border: 1px solid rgba(139, 30, 36, 0.25);
+  background-color: var(--brand-gold-light);
+  color: var(--brand-maroon-dark);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 6px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.mullai-chip-btn:hover {
+  background-color: var(--brand-gold);
+  border-color: var(--brand-gold-dark);
+}
+
+/* Typing Indicator */
+.mullai-typing {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 14px;
+}
+
+.mullai-typing span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--brand-maroon);
+  opacity: 0.4;
+  animation: mullaiBounce 1.2s infinite ease-in-out;
+}
+
+.mullai-typing span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.mullai-typing span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes mullaiBounce {
+  0%, 80%, 100% {
+    transform: translateY(0);
+    opacity: 0.35;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* Inline Product Mini-Cards */
+.mullai-products-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.mullai-mini-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: 10px;
+  border: 1px solid #ece5df;
+  background-color: #fffdfb;
+}
+
+.mullai-mini-thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  background-color: #ffffff;
+  border: 1px solid #f0ece8;
+  object-fit: contain;
+  padding: 2px;
+  flex-shrink: 0;
+}
+
+.mullai-mini-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.mullai-mini-title {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-primary);
+  text-decoration: none;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mullai-mini-title:hover {
+  color: var(--brand-maroon);
+  text-decoration: underline;
+}
+
+.mullai-mini-meta {
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+  margin-top: 1px;
+}
+
+.mullai-mini-price {
+  color: var(--brand-maroon);
+  font-weight: 700;
+}
+
+.mullai-mini-add-btn {
+  flex-shrink: 0;
+  border: 1px solid var(--brand-maroon);
+  background-color: #ffffff;
+  color: var(--brand-maroon);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.mullai-mini-add-btn:hover {
+  background-color: var(--brand-maroon);
+  color: #ffffff;
+}
+
+.mullai-mini-add-btn.is-added {
+  background-color: var(--brand-green);
+  border-color: var(--brand-green);
+  color: #ffffff;
+}
+
+/* Cooldown Banner */
+.mullai-cooldown-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 12px;
+  background-color: var(--brand-gold-light);
+  color: var(--brand-maroon-dark);
+  border-top: 1px solid rgba(217, 160, 0, 0.35);
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+/* Input Bar */
+.mullai-chat-footer {
+  padding: 10px 12px;
+  background-color: #ffffff;
+  border-top: 1px solid var(--surface-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mullai-chat-input {
+  flex: 1;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.85rem;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+.mullai-chat-input:focus {
+  border-color: var(--brand-maroon);
+}
+
+.mullai-send-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: none;
+  background-color: var(--brand-maroon);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease;
+}
+
+.mullai-send-btn:hover:not(:disabled) {
+  background-color: var(--brand-maroon-dark);
+}
+
+.mullai-send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+

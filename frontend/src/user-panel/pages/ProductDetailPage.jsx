@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
@@ -9,6 +9,7 @@ import {
   ShieldCheck,
   ShoppingCart,
   Truck,
+  Zap,
 } from 'lucide-react';
 import { STORE_INFO } from '../../data/storeConfig';
 import { useCart } from '../../context/CartContext';
@@ -18,12 +19,13 @@ import './ProductDetailPage.css';
 
 export default function ProductDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { products } = useStore();
   const product = products.find((p) => p.slug === id || p.id === id);
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [activeImgIdx, setActiveImgIdx] = useState(0);
   const [qty, setQty] = useState(1);
-  const { addToCart, setIsCartOpen } = useCart();
+  const { cartItems, addToCart, updateQuantity, setIsCartOpen } = useCart();
 
   useEffect(() => {
     setActiveImgIdx(0);
@@ -64,6 +66,23 @@ export default function ProductDetailPage() {
   const handleAdd = () => {
     addToCart(product.id, variant.weight, qty);
     setIsCartOpen(true);
+  };
+
+  const handleBuyNow = () => {
+    if (!product.inStock) return;
+    const existing = cartItems.find(
+      (i) => i.productId === product.id && i.weight === variant.weight
+    );
+    if (existing) {
+      const delta = qty - existing.quantity;
+      if (delta !== 0) {
+        updateQuantity(product.id, variant.weight, delta);
+      }
+    } else {
+      addToCart(product.id, variant.weight, qty);
+    }
+    setIsCartOpen(false);
+    navigate('/checkout');
   };
 
   const galleryImages =
@@ -205,7 +224,7 @@ export default function ProductDetailPage() {
                 </div>
               </div>
 
-              <div className="d-flex flex-wrap align-items-center gap-3 pt-2">
+              <div className="d-flex flex-wrap align-items-center gap-2 gap-sm-3 pt-2">
                 <div className="btn-group product-qty-group" role="group">
                   <button
                     type="button"
@@ -230,17 +249,30 @@ export default function ProductDetailPage() {
                   </button>
                 </div>
 
-                <button
-                  type="button"
-                  disabled={!product.inStock}
-                  onClick={handleAdd}
-                  className="btn btn-maroon flex-grow-1 rounded-3 py-2 px-4 d-inline-flex align-items-center justify-content-center gap-2"
-                >
-                  <ShoppingCart size={17} className="text-gold" />
-                  {product.inStock
-                    ? `Add to Cart • ₹${variant.wholesalePrice * qty}`
-                    : 'Out of Stock'}
-                </button>
+                <div className="d-flex flex-wrap flex-grow-1 gap-2">
+                  <button
+                    type="button"
+                    disabled={!product.inStock}
+                    onClick={handleAdd}
+                    className="btn btn-outline-maroon flex-grow-1 rounded-3 py-2 px-3 fw-bold d-inline-flex align-items-center justify-content-center gap-2 product-action-btn"
+                  >
+                    <ShoppingCart size={17} />
+                    {product.inStock
+                      ? `Add to Cart • ₹${variant.wholesalePrice * qty}`
+                      : 'Out of Stock'}
+                  </button>
+
+                  {product.inStock && (
+                    <button
+                      type="button"
+                      onClick={handleBuyNow}
+                      className="btn btn-buy-now flex-grow-1 rounded-3 py-2 px-3 fw-bold d-inline-flex align-items-center justify-content-center gap-2 product-action-btn"
+                    >
+                      <Zap size={17} />
+                      {`Buy Now • ₹${variant.wholesalePrice * qty}`}
+                    </button>
+                  )}
+                </div>
               </div>
 
               <p className="text-muted mb-0 d-flex align-items-center gap-1 product-detail-guarantee">

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Clock,
@@ -41,6 +41,8 @@ export default function Navbar() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [tickerOrders, setTickerOrders] = useState([]);
+  const [marqueeDuration, setMarqueeDuration] = useState(20);
+  const trackRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -57,17 +59,45 @@ export default function Navbar() {
       }
     };
     loadTicker();
+    window.addEventListener('mullai-activity-updated', loadTicker);
     return () => {
       active = false;
+      window.removeEventListener('mullai-activity-updated', loadTicker);
     };
   }, [location.pathname]);
 
   const tickerMessages = useMemo(() => {
     if (tickerOrders.length > 0) {
-      return tickerOrders.map((o) => `${o.name} placed an order`);
+      return tickerOrders.map((item) =>
+        item.type === 'list'
+          ? `${item.name} submitted a grocery list`
+          : `${item.name} placed an order`
+      );
     }
     return FALLBACK_TICKER_ITEMS;
   }, [tickerOrders]);
+
+  useEffect(() => {
+    const el = trackRef.current;
+    if (!el) return undefined;
+
+    const updateDuration = () => {
+      const singleSetWidth = el.scrollWidth / 2;
+      if (singleSetWidth > 0) {
+        const PIXELS_PER_SECOND = 35;
+        const durationSeconds = Math.max(18, singleSetWidth / PIXELS_PER_SECOND);
+        setMarqueeDuration(durationSeconds);
+      }
+    };
+
+    updateDuration();
+    if (typeof ResizeObserver !== 'undefined') {
+      const observer = new ResizeObserver(updateDuration);
+      observer.observe(el);
+      return () => observer.disconnect();
+    }
+    return undefined;
+  }, [tickerMessages]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -304,10 +334,17 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Continuous Single-Pass Recent Orders Marquee Ticker */}
+      {/* Continuous Seamless Recent Orders Marquee Ticker */}
       <div className="bg-white border-bottom py-2 overflow-hidden mullai-marquee-wrap">
-        <div className="mullai-marquee-track d-flex align-items-center text-nowrap">
-          {tickerMessages.map((msg, idx) => (
+        <div
+          ref={trackRef}
+          className="mullai-marquee-track d-flex align-items-center text-nowrap"
+          style={{
+            animationDuration: `${marqueeDuration}s`,
+            animationTimingFunction: 'linear',
+          }}
+        >
+          {[...tickerMessages, ...tickerMessages].map((msg, idx) => (
             <span
               key={idx}
               className="d-inline-flex align-items-center gap-2 text-nowrap mullai-ticker-item"
@@ -363,9 +400,8 @@ export default function Navbar() {
                   <Link
                     to="/"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/') ? 'is-active' : ''
+                      }`}
                   >
                     <Home size={17} />
                     <span>Home / Dashboard</span>
@@ -374,9 +410,8 @@ export default function Navbar() {
                   <Link
                     to="/products"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/products') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/products') ? 'is-active' : ''
+                      }`}
                   >
                     <ShoppingBag size={17} />
                     <span>All Products</span>
@@ -385,13 +420,12 @@ export default function Navbar() {
                   <Link
                     to="/upload-list"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center justify-content-between px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/upload-list') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center justify-content-between px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/upload-list') ? 'is-active' : ''
+                      }`}
                   >
                     <span className="d-flex align-items-center gap-2">
                       <FileText size={17} />
-                      <span>Handwritten Maligai List</span>
+                      <span>Handwritten Grocery List</span>
                     </span>
                     <span className="badge bg-gold text-maroon mullai-fast-badge">Fast Billing</span>
                   </Link>
@@ -399,9 +433,8 @@ export default function Navbar() {
                   <Link
                     to="/my-orders"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/my-orders') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/my-orders') ? 'is-active' : ''
+                      }`}
                   >
                     <Package size={17} />
                     <span>My Orders</span>
@@ -410,9 +443,8 @@ export default function Navbar() {
                   <Link
                     to="/products?category=monthly-combos"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/products?category=monthly-combos') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/products?category=monthly-combos') ? 'is-active' : ''
+                      }`}
                   >
                     <ShoppingBasket size={17} />
                     <span>Monthly Combos</span>
@@ -421,9 +453,8 @@ export default function Navbar() {
                   <Link
                     to="/contact"
                     onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${
-                      isRouteActive('/contact') ? 'is-active' : ''
-                    }`}
+                    className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/contact') ? 'is-active' : ''
+                      }`}
                   >
                     <MapPin size={17} />
                     <span>Store Info &amp; Timings</span>

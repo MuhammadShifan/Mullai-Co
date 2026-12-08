@@ -169,7 +169,12 @@
   display: flex;
   width: max-content;
   gap: 3rem;
+  padding-right: 3rem;
   animation: order-marquee 20s linear infinite;
+}
+
+.mullai-marquee-wrap:hover .mullai-marquee-track {
+  animation-play-state: paused;
 }
 
 .mullai-ticker-item {

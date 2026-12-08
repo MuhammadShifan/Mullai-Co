@@ -2,11 +2,9 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { Clock, MapPin, MessageCircle, Phone } from 'lucide-react';
 import { STORE_INFO } from '../../data/storeConfig';
-import { useStore } from '../../context/StoreContext';
 import './Footer.css';
 
 export default function Footer() {
-  const { categories } = useStore();
   return (
     <footer className="bg-maroon mt-5 mullai-footer">
       <div className="container-xl py-5">
@@ -29,7 +27,7 @@ export default function Footer() {
             </p>
             <p className="small mullai-footer-copy mb-0">
               Thanjavur&apos;s trusted departmental &amp; wholesale grocery store delivering fresh
-              Cauvery Delta grains, dals, chekku oils, and monthly maligai kits at wholesale rates.
+              Cauvery Delta grains, dals, chekku oils, and monthly Grocery kits at wholesale rates.
             </p>
           </div>
 
@@ -37,19 +35,22 @@ export default function Footer() {
           <div className="col-12 col-sm-6 col-lg-3">
             <h4 className="small fw-bold text-uppercase text-gold mb-3">Shop Categories</h4>
             <ul className="list-unstyled small d-flex flex-column gap-2 mb-0">
-              {categories.filter((c) => c.id !== 'monthly-combos').map((cat) => (
-                <li key={cat.id}>
-                  <Link to={`/products?category=${cat.id}`} className="mullai-footer-link">
-                    {cat.nameEn}
-                  </Link>
-                </li>
-              ))}
               <li>
                 <Link
-                  to="/products?category=monthly-combos"
+                  to="/products"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  className="mullai-footer-link"
+                >
+                  Products
+                </Link>
+              </li>
+              <li>
+                <Link
+                  to="/monthly-combos"
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                   className="mullai-footer-link fw-semibold"
                 >
-                  Monthly Maligai Combos
+                  Monthly Grocery Combos
                 </Link>
               </li>
             </ul>

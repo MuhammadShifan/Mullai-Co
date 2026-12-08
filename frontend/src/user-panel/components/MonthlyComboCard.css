@@ -1,0 +1,87 @@
+.monthly-combo-card {
+  border: 1px solid #ece5df;
+  border-radius: 16px;
+  background-color: #ffffff;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.monthly-combo-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px rgba(139, 30, 36, 0.1);
+}
+
+.monthly-combo-media {
+  position: relative;
+  height: 196px;
+  padding: 10px;
+  background: #fdf9f3;
+  border-bottom: 1px solid #f2ece7;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.monthly-combo-media img {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+.monthly-combo-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 2;
+}
+
+.monthly-combo-count {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  z-index: 2;
+  background-color: rgba(17, 24, 39, 0.78);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.monthly-combo-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1060;
+  background-color: rgba(17, 24, 39, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.monthly-combo-modal {
+  width: 100%;
+  max-width: 560px;
+  max-height: 86vh;
+  background-color: #ffffff;
+  border-radius: 18px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+
+.monthly-combo-item-thumb {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background-color: #faf8f6;
+  border: 1px solid #e5e7eb;
+  padding: 2px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+

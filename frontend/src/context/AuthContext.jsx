@@ -16,9 +16,17 @@ const normalizeUser = (u) =>
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
+  const [loginPromptMessage, setLoginPromptMessage] = useState('');
+  const [loginRedirectTo, setLoginRedirectTo] = useState('');
   const [orders, setOrders] = useState([]);
   const [ordersLoading, setOrdersLoading] = useState(false);
   const [addresses, setAddresses] = useState([]);
+
+  const openLoginModal = useCallback(({ message = '', redirectTo = '' } = {}) => {
+    setLoginPromptMessage(message);
+    setLoginRedirectTo(redirectTo);
+    setIsLoginModalOpen(true);
+  }, []);
 
   // Clear legacy localStorage orders key
   useEffect(() => {
@@ -155,6 +163,11 @@ export function AuthProvider({ children }) {
         isAuthenticated: Boolean(user),
         isLoginModalOpen,
         setIsLoginModalOpen,
+        loginPromptMessage,
+        setLoginPromptMessage,
+        loginRedirectTo,
+        setLoginRedirectTo,
+        openLoginModal,
         sendOtp,
         verifyOtp,
         logout,

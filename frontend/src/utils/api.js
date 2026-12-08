@@ -2,7 +2,20 @@ const RAW_API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:5000').re
 export const SERVER_ORIGIN = RAW_API_URL.replace(/\/api$/, '');
 export const API_BASE = `${SERVER_ORIGIN}/api`;
 
-export const resolveImageUrl = (imgPath) => {
+export const optimizeCloudinaryUrl = (url, width = 600) => {
+  if (!url || !url.includes('res.cloudinary.com') || !url.includes('/image/upload/')) {
+    return url;
+  }
+  const [prefix, rest] = url.split('/image/upload/');
+  if (!rest) return url;
+  const firstSegment = rest.split('/')[0] || '';
+  if (firstSegment.includes('f_auto') || firstSegment.includes('q_auto')) {
+    return url;
+  }
+  return `${prefix}/image/upload/f_auto,q_auto,w_${width}/${rest}`;
+};
+
+export const resolveImageUrl = (imgPath, width = 600) => {
   if (!imgPath) return '';
   if (
     imgPath.startsWith('http://') ||
@@ -10,7 +23,7 @@ export const resolveImageUrl = (imgPath) => {
     imgPath.startsWith('data:') ||
     imgPath.startsWith('blob:')
   ) {
-    return imgPath;
+    return optimizeCloudinaryUrl(imgPath, width);
   }
   const normalized = imgPath.startsWith('/') ? imgPath : `/${imgPath}`;
   return `${SERVER_ORIGIN}${normalized}`;

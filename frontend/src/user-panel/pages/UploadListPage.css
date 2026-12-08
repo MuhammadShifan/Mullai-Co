@@ -1,17 +1,6 @@
 .upload-list-container {
-  max-width: 860px;
-}
-
-.upload-success-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background-color: var(--brand-green-light);
-  color: var(--brand-green);
-}
-
-.upload-success-copy {
-  max-width: 440px;
+  max-width: 1240px;
+  padding-bottom: 120px !important;
 }
 
 .upload-preview-img {
@@ -47,35 +36,465 @@
 }
 
 .status-badge-new {
-  background-color: #DBEAFE;
-  color: #1D4ED8;
+  background-color: #dbeafe;
+  color: #1d4ed8;
 }
 
 .status-badge-bill-sent {
-  background-color: #FEF3C7;
-  color: #B45309;
+  background-color: #fef3c7;
+  color: #b45309;
 }
 
 .status-badge-packed {
-  background-color: #EDE9FE;
-  color: #6D28D9;
+  background-color: #ede9fe;
+  color: #6d28d9;
 }
 
 .status-badge-delivered {
-  background-color: #DCFCE7;
-  color: #15803D;
+  background-color: #dcfce7;
+  color: #15803d;
 }
 
 .spin-icon {
-  animation: spin 1s linear infinite;
+  animation: uploadSpin 0.8s linear infinite;
 }
 
-@keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
+@keyframes uploadSpin {
   to {
     transform: rotate(360deg);
   }
 }
 
+/* Digital Grocery Counter Slip */
+.counter-slip-card {
+  border: 1.5px solid rgba(122, 28, 28, 0.18);
+  border-top: 4px solid #7a1c1c;
+  animation: slipFadeIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.counter-slip-id-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #fef9e7;
+  border: 1px solid rgba(217, 160, 0, 0.45);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #7a1c1c;
+}
+
+.counter-slip-copy-btn {
+  border: none;
+  background-color: #7a1c1c;
+  color: #facc15;
+  font-size: 0.7rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 9px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.counter-slip-thumb-btn {
+  width: 96px;
+  height: 112px;
+  border-radius: 12px;
+  background-color: #fafaf9;
+  border: 1.5px solid #fde68a;
+  padding: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: zoom-in;
+  position: relative;
+}
+
+.counter-slip-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.counter-slip-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #7a1c1c 0%, #5e1414 100%);
+  color: #facc15;
+  border: 1px solid #facc15;
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 4px 12px;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+}
+
+/* Connected 3-Step Horizontal Stepper */
+.counter-stepper {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 8px 0 4px;
+}
+
+.counter-stepper-track {
+  position: absolute;
+  top: 21px;
+  left: 16.5%;
+  right: 16.5%;
+  height: 3px;
+  background-color: #e5e7eb;
+  z-index: 0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.counter-stepper-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7a1c1c 0%, #facc15 60%, #16a34a 100%);
+  transition: width 0.5s ease;
+}
+
+.counter-stepper-node {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.counter-stepper-circle {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  border: 2px solid #d1d5db;
+  color: #6b7280;
+  font-size: 0.75rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.counter-stepper-node.is-done .counter-stepper-circle {
+  background-color: #16a34a;
+  border-color: #16a34a;
+  color: #ffffff;
+}
+
+.counter-stepper-node.is-active .counter-stepper-circle {
+  background-color: #7a1c1c;
+  border-color: #facc15;
+  color: #facc15;
+  box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.28);
+}
+
+.counter-stepper-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #6b7280;
+  line-height: 1.25;
+}
+
+.counter-stepper-node.is-done .counter-stepper-label,
+.counter-stepper-node.is-active .counter-stepper-label {
+  color: #1f2937;
+  font-weight: 700;
+}
+
+.counter-bill-box {
+  background: linear-gradient(135deg, #fef9e7 0%, #fffdf7 100%);
+  border: 1.5px solid #facc15;
+  border-radius: 14px;
+  padding: 14px 16px;
+}
+
+/* History Thumbnails & Zoom Modal */
+.history-thumb-btn {
+  width: 58px;
+  height: 58px;
+  border-radius: 10px;
+  background-color: #fafaf9;
+  border: 1px solid #e7e5e4;
+  padding: 3px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: zoom-in;
+}
+
+.history-thumb-btn.is-empty {
+  cursor: default;
+}
+
+.history-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.chitty-zoom-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1065;
+  background-color: rgba(17, 24, 39, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.chitty-zoom-dialog {
+  max-width: 680px;
+  width: 100%;
+  max-height: 90vh;
+  background-color: #ffffff;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.chitty-zoom-img {
+  max-height: 76vh;
+  width: 100%;
+  object-fit: contain;
+  background-color: #fafaf9;
+}
+
+@keyframes slipFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Delivery vs Store Pickup Selector */
+.upload-delivery-card {
+  border: 1.5px solid #e5e7eb;
+  background-color: #ffffff;
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, box-shadow 0.16s ease;
+  cursor: pointer;
+}
+
+.upload-delivery-card:hover {
+  border-color: rgba(122, 28, 28, 0.45);
+}
+
+.upload-delivery-card.is-selected {
+  border-color: #7a1c1c;
+  background-color: #fdf2f2;
+  box-shadow: 0 6px 18px rgba(122, 28, 28, 0.1);
+}
+
+.upload-online-notice {
+  background-color: #fef9e7;
+  border: 1.5px solid #facc15;
+  color: #7a1c1c;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+/* Live Store Wholesale Rate Card (Desktop Sticky + Mobile Drawer) */
+.rate-card-sticky {
+  position: sticky;
+  top: 96px;
+  max-height: calc(100vh - 116px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid rgba(122, 28, 28, 0.16);
+}
+
+.rate-card-categories {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: thin;
+}
+
+.rate-card-categories::-webkit-scrollbar {
+  height: 4px;
+}
+
+.rate-card-categories::-webkit-scrollbar-thumb {
+  background-color: rgba(122, 28, 28, 0.25);
+  border-radius: 999px;
+}
+
+.rate-cat-pill {
+  flex-shrink: 0;
+  border: 1px solid #e7e5e4;
+  background-color: #fafaf9;
+  color: #44403c;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.rate-cat-pill.is-active {
+  background-color: #7a1c1c;
+  border-color: #7a1c1c;
+  color: #facc15;
+}
+
+.rate-card-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-right: 2px;
+}
+
+.rate-product-row {
+  border: 1px solid #e7e5e4;
+  background-color: #ffffff;
+  border-radius: 12px;
+  padding: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  transition: border-color 0.15s ease;
+}
+
+.rate-product-row:hover {
+  border-color: rgba(122, 28, 28, 0.35);
+}
+
+.rate-product-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background-color: #fafaf9;
+  border: 1px solid #e7e5e4;
+  padding: 3px;
+  flex-shrink: 0;
+  object-fit: contain;
+}
+
+.rate-variant-pill {
+  border: 1px solid #d6d3d1;
+  background-color: #fafaf9;
+  color: #44403c;
+  font-size: 0.68rem;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 2px 7px;
+  cursor: pointer;
+}
+
+.rate-variant-pill.is-active {
+  border-color: #7a1c1c;
+  background-color: #fdf2f2;
+  color: #7a1c1c;
+  font-weight: 700;
+}
+
+.rate-qty-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #7a1c1c;
+  background-color: #fdf2f2;
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.rate-qty-btn {
+  border: none;
+  background: transparent;
+  color: #7a1c1c;
+  font-weight: 800;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+}
+
+.rate-card-footer-bar {
+  background: linear-gradient(135deg, #7a1c1c 0%, #5e1414 100%);
+  color: #ffffff;
+  border-top: 2px solid #facc15;
+  padding: 10px 14px;
+}
+
+/* Mobile Action Banner & Slide-Up Rate Drawer */
+.rate-mobile-banner {
+  background: linear-gradient(135deg, #7a1c1c 0%, #5e1414 100%);
+  color: #ffffff;
+  border: 1.5px solid #facc15;
+  border-radius: 14px;
+  padding: 12px 14px;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(122, 28, 28, 0.16);
+}
+
+.rate-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1055;
+  background-color: rgba(17, 24, 39, 0.65);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  animation: rateBackdropFade 0.2s ease-out both;
+}
+
+.rate-drawer-sheet {
+  background-color: #ffffff;
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  height: 90vh;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: rateSheetSlideUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes rateBackdropFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rateSheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

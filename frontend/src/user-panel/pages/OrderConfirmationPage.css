@@ -1,12 +1,135 @@
 .order-confirm-container {
   max-width: 760px;
+  position: relative;
+}
+
+.order-confirm-confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1060;
+}
+
+.order-confirm-card {
+  animation: orderConfirmCardIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.order-confirm-badge-wrap {
+  position: relative;
+  width: 86px;
+  height: 86px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.order-confirm-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid #16a34a;
+  opacity: 0;
+  animation: orderPulseRing 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.order-confirm-ring.is-delayed {
+  border-color: #facc15;
+  animation-delay: 0.65s;
 }
 
 .order-confirm-icon {
-  width: 68px;
-  height: 68px;
+  position: relative;
+  z-index: 2;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
-  background-color: var(--brand-green-light);
-  color: var(--brand-green);
+  background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+  color: #16a34a;
+  border: 2px solid #86efac;
+  box-shadow: 0 10px 24px rgba(22, 163, 74, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: orderIconPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 }
 
+.order-confirm-check-svg {
+  width: 36px;
+  height: 36px;
+}
+
+.order-confirm-check-path {
+  stroke: #16a34a;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 48;
+  animation: orderCheckDraw 0.55s ease-out 0.22s forwards;
+}
+
+.order-confirm-stagger-1 {
+  animation: orderFadeUp 0.45s ease-out 0.16s both;
+}
+
+.order-confirm-stagger-2 {
+  animation: orderFadeUp 0.45s ease-out 0.28s both;
+}
+
+.order-confirm-stagger-3 {
+  animation: orderFadeUp 0.45s ease-out 0.4s both;
+}
+
+@keyframes orderConfirmCardIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes orderIconPop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes orderCheckDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes orderPulseRing {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+@keyframes orderFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

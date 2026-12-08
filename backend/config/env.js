@@ -26,4 +26,5 @@ export const env = {
   CLIENT_URL: process.env.CLIENT_URL,
   ADMIN_EMAIL: process.env.ADMIN_EMAIL,
   ADMIN_INITIAL_PASSWORD: process.env.ADMIN_INITIAL_PASSWORD,
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
 };

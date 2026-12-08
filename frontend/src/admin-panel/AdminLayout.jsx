@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
+  Boxes,
   ClipboardList,
+  CreditCard,
   ExternalLink,
   FolderTree,
   KeyRound,
@@ -20,9 +22,11 @@ import './AdminLayout.css';
 const NAV_ITEMS = [
   { to: '/admin', label: 'Dashboard Overview', icon: LayoutDashboard, end: true },
   { to: '/admin/products', label: 'Products Management', icon: Package },
-  { to: '/admin/uploaded-lists', label: 'Uploaded Grocery Lists', icon: ClipboardList },
+  { to: '/admin/uploaded-lists', label: 'Customers Grocery Lists', icon: ClipboardList },
   { to: '/admin/orders', label: 'Orders', icon: ShoppingBag },
+  { to: '/admin/payments', label: 'Online Payments', icon: CreditCard },
   { to: '/admin/categories', label: 'Categories', icon: FolderTree },
+  { to: '/admin/combos', label: 'Monthly Grocery Combos', icon: Boxes },
   { to: '/admin/security', label: 'Change Password', icon: KeyRound },
 ];
 
