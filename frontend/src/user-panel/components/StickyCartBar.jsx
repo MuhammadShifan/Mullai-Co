@@ -26,7 +26,6 @@ export default function StickyCartBar() {
     itemCount,
     subtotal,
     wholesaleSavings,
-    amountForFreeDelivery,
     isCartOpen,
     setIsCartOpen,
   } = useCart();
@@ -168,9 +167,7 @@ export default function StickyCartBar() {
             <div className="sticky-cart-subtext text-gold fw-semibold text-truncate">
               {wholesaleSavings > 0
                 ? `You save ₹${wholesaleSavings}`
-                : amountForFreeDelivery > 0
-                ? `Add ₹${amountForFreeDelivery} for FREE delivery`
-                : 'FREE Thanjavur delivery unlocked'}
+                : 'Wholesale Prices Applied'}
             </div>
           </div>
         </div>

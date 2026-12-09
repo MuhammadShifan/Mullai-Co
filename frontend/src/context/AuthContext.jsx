@@ -156,6 +156,27 @@ export function AuthProvider({ children }) {
     ]);
   };
 
+  const updateUserProfile = async (payload) => {
+    const updated = await apiRequest('/users/profile', {
+      method: 'PUT',
+      body: payload,
+      tokenType: 'customer',
+    });
+    const normalized = normalizeUser(updated);
+    setUser(normalized);
+    try {
+      if (normalized?.savedDeliveryDetails) {
+        localStorage.setItem(
+          'mullai_saved_delivery',
+          JSON.stringify(normalized.savedDeliveryDetails)
+        );
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return normalized;
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -178,6 +199,7 @@ export function AuthProvider({ children }) {
         updateOrderStatus,
         addresses,
         addAddress,
+        updateUserProfile,
       }}
     >
       {children}

@@ -30,12 +30,10 @@ export default function CheckoutPage() {
 
   const [pinInput, setPinInput] = useState(pincode);
   const [pinStatus, setPinStatus] = useState(() => checkPincode(pincode));
-  const [customerName, setCustomerName] = useState(user?.name || addresses[0]?.name || '');
-  const [phone, setPhone] = useState(user?.phone || addresses[0]?.phone || '');
+  const [customerName, setCustomerName] = useState('');
+  const [phone, setPhone] = useState('');
   const [doorNumber, setDoorNumber] = useState('');
-  const [streetArea, setStreetArea] = useState(
-    addresses[0] ? `${addresses[0].street}, ${addresses[0].area}` : ''
-  );
+  const [streetArea, setStreetArea] = useState('');
   const [landmark, setLandmark] = useState('');
   const [placingOrder, setPlacingOrder] = useState(false);
   const [orderError, setOrderError] = useState('');
@@ -51,11 +49,39 @@ export default function CheckoutPage() {
   }, [isAuthenticated, openLoginModal]);
 
   useEffect(() => {
-    if (isAuthenticated && user) {
-      setCustomerName((prev) => prev || user.name || addresses[0]?.name || '');
-      setPhone((prev) => prev || user.phone || addresses[0]?.phone || '');
+    if (!isAuthenticated || !user) return;
+    let saved = user.savedDeliveryDetails || {};
+    if (!saved.fullName && !saved.doorStreet && !saved.area) {
+      try {
+        const localSaved = JSON.parse(localStorage.getItem('mullai_saved_delivery') || '{}');
+        if (localSaved && typeof localSaved === 'object') {
+          saved = localSaved;
+        }
+      } catch {
+        // ignore storage errors
+      }
     }
-  }, [isAuthenticated, user, addresses]);
+
+    const fallbackName =
+      saved.fullName ||
+      (user.name && !user.name.startsWith('Customer (') ? user.name : '') ||
+      addresses[0]?.name ||
+      '';
+    const fallbackAreaCity = [saved.area, saved.city].filter(Boolean).join(', ');
+    const fallbackStreet =
+      fallbackAreaCity ||
+      (addresses[0] ? [addresses[0].street, addresses[0].area].filter(Boolean).join(', ') : '');
+
+    setCustomerName((prev) => prev || fallbackName);
+    setPhone((prev) => prev || user.phone || addresses[0]?.phone || '');
+    setDoorNumber((prev) => prev || saved.doorStreet || addresses[0]?.doorNumber || '');
+    setStreetArea((prev) => prev || fallbackStreet);
+    setLandmark((prev) => prev || saved.landmark || addresses[0]?.landmark || '');
+    if (saved.pincode) {
+      setPinInput(saved.pincode);
+      setPinStatus(checkPincode(saved.pincode));
+    }
+  }, [isAuthenticated, user, addresses, checkPincode]);
 
   if (!isAuthenticated) {
     return (
@@ -135,10 +161,7 @@ export default function CheckoutPage() {
     );
   }
 
-  const deliveryFee =
-    deliveryType === 'pickup' || subtotal >= STORE_INFO.freeDeliveryThreshold
-      ? 0
-      : STORE_INFO.standardDeliveryFee;
+  const deliveryFee = deliveryType === 'pickup' ? 0 : STORE_INFO.standardDeliveryFee;
   const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   const handlePinCheck = (e) => {

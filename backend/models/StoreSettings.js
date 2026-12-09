@@ -6,7 +6,7 @@ const storeSettingsSchema = new mongoose.Schema(
     upiId: {
       type: String,
       trim: true,
-      default: () => process.env.STORE_UPI_ID || 'your-test-upi@okaxis',
+      default: () => process.env.STORE_UPI_ID || '',
     },
     merchantName: {
       type: String,
@@ -29,7 +29,7 @@ export const getOrCreateStoreSettings = async () => {
   if (!settings) {
     settings = await StoreSettings.create({
       key: 'default',
-      upiId: process.env.STORE_UPI_ID || 'your-test-upi@okaxis',
+      upiId: process.env.STORE_UPI_ID || '',
       merchantName: 'Mullai & Co',
       webhookSecret: process.env.PAYMENT_WEBHOOK_SECRET || 'mullai_upi_secret_2026',
     });

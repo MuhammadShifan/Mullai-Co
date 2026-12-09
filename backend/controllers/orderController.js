@@ -170,18 +170,11 @@ export const getAllOrders = async (req, res, next) => {
 
 export const getRecentOrdersTicker = async (req, res, next) => {
   try {
-    const [orders, lists] = await Promise.all([
-      Order.find()
-        .select('customer.fullName deliveryType items createdAt')
-        .sort({ createdAt: -1 })
-        .limit(15)
-        .lean(),
-      UploadedList.find()
-        .select('customerName createdAt')
-        .sort({ createdAt: -1 })
-        .limit(15)
-        .lean(),
-    ]);
+    const orders = await Order.find()
+      .select('customer.fullName deliveryType items createdAt')
+      .sort({ createdAt: -1 })
+      .limit(20)
+      .lean();
 
     const orderActivities = orders.map((o) => ({
       type: 'order',
@@ -191,17 +184,7 @@ export const getRecentOrdersTicker = async (req, res, next) => {
       createdAt: o.createdAt,
     }));
 
-    const listActivities = lists.map((l) => ({
-      type: 'list',
-      name: l.customerName || 'Customer',
-      createdAt: l.createdAt,
-    }));
-
-    const merged = [...orderActivities, ...listActivities]
-      .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
-      .slice(0, 20);
-
-    return res.status(200).json(merged);
+    return res.status(200).json(orderActivities);
   } catch (error) {
     return next(error);
   }

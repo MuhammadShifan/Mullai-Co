@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { StoreProvider } from './context/StoreContext';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
@@ -19,9 +19,8 @@ import ProductDetailPage from './user-panel/pages/ProductDetailPage';
 import CartPage from './user-panel/pages/CartPage';
 import CheckoutPage from './user-panel/pages/CheckoutPage';
 import OrderConfirmationPage from './user-panel/pages/OrderConfirmationPage';
-import UploadListPage from './user-panel/pages/UploadListPage';
-import ListPaymentPage from './user-panel/pages/ListPaymentPage';
 import MyOrdersPage from './user-panel/pages/MyOrdersPage';
+import ProfilePage from './user-panel/pages/ProfilePage';
 import ContactPage from './user-panel/pages/ContactPage';
 import LegalPage from './user-panel/pages/LegalPage';
 import AdminLayout from './admin-panel/AdminLayout';
@@ -102,9 +101,10 @@ export default function App() {
                     <Route path="/cart" element={<CartPage />} />
                     <Route path="/checkout" element={<CheckoutPage />} />
                     <Route path="/order-confirmation/:orderId" element={<OrderConfirmationPage />} />
-                    <Route path="/upload-list" element={<UploadListPage />} />
-                    <Route path="/list-payment/:listId" element={<ListPaymentPage />} />
+                    <Route path="/upload-list" element={<Navigate to="/" replace />} />
+                    <Route path="/list-payment/:listId" element={<Navigate to="/" replace />} />
                     <Route path="/my-orders" element={<MyOrdersPage />} />
+                    <Route path="/profile" element={<ProfilePage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/privacy-policy" element={<LegalPage type="privacy" />} />
                     <Route path="/terms" element={<LegalPage type="terms" />} />

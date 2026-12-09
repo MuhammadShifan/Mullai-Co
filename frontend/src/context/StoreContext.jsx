@@ -5,7 +5,7 @@ import { stripEmojis } from '../utils/text';
 
 const StoreContext = createContext(null);
 
-const DEFAULT_DELIVERY_INFO = `Free Delivery above ₹${STORE_INFO.freeDeliveryThreshold}`;
+const DEFAULT_DELIVERY_INFO = 'Same-day Thanjavur Delivery or Free Store Pickup';
 const DEFAULT_QUALITY_NOTE =
   '100% Genuine Quality • Packed fresh at Kollupettai Street, Thanjavur';
 

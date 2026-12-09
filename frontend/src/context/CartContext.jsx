@@ -68,12 +68,6 @@ export function CartProvider({ children }) {
 
   const wholesaleSavings = Math.round((totalMrp - subtotal) * 100) / 100;
 
-  const amountForFreeDelivery = Math.max(0, STORE_INFO.freeDeliveryThreshold - subtotal);
-  const freeDeliveryProgress = Math.min(
-    100,
-    Math.round((subtotal / STORE_INFO.freeDeliveryThreshold) * 100)
-  );
-
   const addToCart = (productId, weight, quantity = 1) => {
     setCartItems((prev) => {
       const idx = prev.findIndex((i) => i.productId === productId && i.weight === weight);
@@ -145,8 +139,6 @@ export function CartProvider({ children }) {
         subtotal,
         totalMrp,
         wholesaleSavings,
-        amountForFreeDelivery,
-        freeDeliveryProgress,
         isCartOpen,
         setIsCartOpen,
         addToCart,

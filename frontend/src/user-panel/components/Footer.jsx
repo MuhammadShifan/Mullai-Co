@@ -63,13 +63,8 @@ export default function Footer() {
             </h4>
             <ul className="list-unstyled small d-flex flex-column gap-2 mb-0">
               <li>
-                <Link to="/upload-list" className="mullai-footer-link">
-                  Upload Handwritten List
-                </Link>
-              </li>
-              <li>
                 <Link to="/my-orders" className="mullai-footer-link">
-                  My Orders &amp; 1-Click Reorder
+                  My Orders &amp; Buy again
                 </Link>
               </li>
               <li>

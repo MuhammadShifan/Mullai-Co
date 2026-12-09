@@ -13,17 +13,12 @@ export default function CartPage() {
     subtotal,
     totalMrp,
     wholesaleSavings,
-    amountForFreeDelivery,
-    freeDeliveryProgress,
     updateQuantity,
     removeFromCart,
   } = useCart();
   const { isAuthenticated, openLoginModal } = useAuth();
 
-  const deliveryFee =
-    subtotal === 0 || subtotal >= STORE_INFO.freeDeliveryThreshold
-      ? 0
-      : STORE_INFO.standardDeliveryFee;
+  const deliveryFee = subtotal === 0 ? 0 : STORE_INFO.standardDeliveryFee;
   const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   if (cartItems.length === 0) {
@@ -49,22 +44,6 @@ export default function CartPage() {
   return (
     <div className="container-xl py-4">
       <h1 className="h4 fw-bold text-maroon mb-4">Shopping Cart</h1>
-
-      <div className="p-3 p-md-4 rounded-4 bg-leaf-green-light border mb-4">
-        <div className="d-flex align-items-center gap-2 small fw-bold text-leaf-green mb-2">
-          <Truck size={18} />
-          {amountForFreeDelivery > 0 ? (
-            <span>Add ₹{amountForFreeDelivery} more for FREE Thanjavur Home Delivery!</span>
-          ) : (
-            <span>Congratulations! You unlocked FREE Thanjavur Home Delivery 🎉</span>
-          )}
-        </div>
-        <progress
-          className="mullai-delivery-progress"
-          value={freeDeliveryProgress}
-          max="100"
-        />
-      </div>
 
       <div className="row g-4 align-items-start">
         <div className="col-12 col-lg-8 d-flex flex-column gap-3">

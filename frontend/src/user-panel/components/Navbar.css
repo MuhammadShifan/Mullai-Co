@@ -1,9 +1,9 @@
 .mullai-header {
-  z-index: 1030;
+  z-index: 1040;
 }
 
 .mullai-announcement {
-  font-size: 0.78rem;
+  font-size: 11px;
 }
 
 .mullai-tagline {
@@ -15,8 +15,8 @@
 }
 
 .mullai-logo-circle {
-  width: 44px;
-  height: 44px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   object-fit: cover;
   background-color: #ffffff;
@@ -32,13 +32,30 @@
   }
 }
 
+.mullai-brand-en {
+  font-size: 1rem;
+}
+
+.mullai-brand-ta {
+  font-size: 0.72rem;
+}
+
+@media (min-width: 768px) {
+  .mullai-brand-en {
+    font-size: 1.25rem;
+  }
+  .mullai-brand-ta {
+    font-size: 0.85rem;
+  }
+}
+
 .mullai-logo-link:hover .mullai-logo-circle {
   transform: scale(1.05);
 }
 
 .mullai-location-sub {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.82);
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.84);
 }
 
 .mullai-search-wrap {
@@ -62,9 +79,10 @@
 }
 
 .mullai-search-input {
+  height: 40px;
   padding-left: 2.5rem;
   padding-right: 2.25rem;
-  border-radius: 12px;
+  border-radius: 10px;
   font-size: 0.875rem;
   border: 2px solid transparent;
 }

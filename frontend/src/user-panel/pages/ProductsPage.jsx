@@ -264,11 +264,10 @@ export default function ProductsPage() {
               <Package size={36} className="text-maroon mb-2" />
               <h3 className="h5 fw-bold text-dark">No products added yet</h3>
               <p className="small text-muted mt-1 mb-3">
-                The catalog is currently empty. Add products from the Admin Panel or upload your
-                handwritten Grocery list.
+                The catalog is currently empty. Check out our Monthly Grocery Combos or check back soon.
               </p>
-              <Link to="/upload-list" className="btn btn-maroon rounded-3 px-4 py-2">
-                Upload Handwritten List
+              <Link to="/monthly-combos" className="btn btn-maroon rounded-3 px-4 py-2">
+                Explore Monthly Combos
               </Link>
             </div>
           ) : catalogProducts.length === 0 ? (

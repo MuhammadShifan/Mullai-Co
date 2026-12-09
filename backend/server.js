@@ -19,6 +19,8 @@ import uploadedListRoutes from './routes/uploadedListRoutes.js';
 import orderRoutes from './routes/orderRoutes.js';
 import chatRoutes from './routes/chatRoutes.js';
 import comboRoutes from './routes/comboRoutes.js';
+import { protect } from './middleware/authMiddleware.js';
+import { updateProfile } from './controllers/authController.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import settingsRoutes from './routes/settingsRoutes.js';
 
@@ -100,6 +102,7 @@ const startServer = async () => {
   });
 
   app.use('/api/auth', authRoutes);
+  app.put('/api/users/profile', protect, updateProfile);
   app.use('/api/admin', adminAuthRoutes);
   app.use('/api/products', productRoutes);
   app.use('/api/categories', categoryRoutes);

@@ -241,15 +241,13 @@ export default function MullaiAssistant() {
 
   const getDrawerInlineStyle = () => {
     if (!pos || typeof window === 'undefined') return undefined;
-    const isDesktop = window.innerWidth >= 640;
-    const targetW = isDesktop ? 350 : Math.min(window.innerWidth * 0.85, 330);
-    const targetH = isDesktop
-      ? 540
-      : Math.min(Math.max(window.innerHeight * 0.68, 460), 580);
+    const isDesktop = window.innerWidth >= 768;
+    const targetW = isDesktop ? 350 : Math.min(window.innerWidth - 24, 350);
+    const targetH = isDesktop ? 520 : Math.min(400, Math.round(window.innerHeight * 0.6));
     const drawerW = Math.min(targetW, window.innerWidth - EDGE_MARGIN * 2);
     const drawerH = Math.min(targetH, window.innerHeight - EDGE_MARGIN * 2);
-    const btnW = 164;
-    const btnH = 56;
+    const btnW = isDesktop ? 56 : 44;
+    const btnH = isDesktop ? 56 : 44;
 
     const rawLeft = pos.x > window.innerWidth / 2 ? pos.x + btnW - drawerW : pos.x;
     const rawTop = pos.y > window.innerHeight / 2 ? pos.y + btnH - drawerH : pos.y;
@@ -422,13 +420,9 @@ export default function MullaiAssistant() {
           onClick={handleLauncherClick}
           aria-label="Ask Mullai shopping assistant (drag to move)"
         >
-          <span className="mullai-launcher-grip" aria-hidden="true">
-            <GripVertical size={14} />
-          </span>
-          <span className="mullai-launcher-icon">
+          <span className="mullai-launcher-icon w-100 h-100 border-0">
             <img src="/aiLogo.png" alt="Mullai AI" className="mullai-mascot-img" />
           </span>
-          <span>Ask Mullai</span>
         </button>
       )}
 

@@ -59,6 +59,7 @@ export const verifyOtp = async (req, res, next) => {
         mobile: user.mobile,
         name: user.name,
         role: user.role,
+        savedDeliveryDetails: user.savedDeliveryDetails || {},
         savedAddresses: user.savedAddresses,
       },
     });
@@ -101,6 +102,7 @@ export const getMe = async (req, res) => {
     mobile: req.user.mobile,
     name: req.user.name,
     role: req.user.role,
+    savedDeliveryDetails: req.user.savedDeliveryDetails || {},
     savedAddresses: req.user.savedAddresses,
   });
 };
@@ -116,6 +118,21 @@ export const updateProfile = async (req, res, next) => {
       user.name = req.body.name.trim();
     }
 
+    if (req.body.savedDeliveryDetails && typeof req.body.savedDeliveryDetails === 'object') {
+      const details = req.body.savedDeliveryDetails;
+      user.savedDeliveryDetails = {
+        fullName: String(details.fullName || '').trim(),
+        doorStreet: String(details.doorStreet || '').trim(),
+        area: String(details.area || '').trim(),
+        city: String(details.city || '').trim(),
+        pincode: String(details.pincode || '').trim(),
+        landmark: String(details.landmark || '').trim(),
+      };
+      if (user.savedDeliveryDetails.fullName) {
+        user.name = user.savedDeliveryDetails.fullName;
+      }
+    }
+
     if (Array.isArray(req.body.savedAddresses)) {
       user.savedAddresses = req.body.savedAddresses;
     }
@@ -126,6 +143,7 @@ export const updateProfile = async (req, res, next) => {
       mobile: updated.mobile,
       name: updated.name,
       role: updated.role,
+      savedDeliveryDetails: updated.savedDeliveryDetails || {},
       savedAddresses: updated.savedAddresses,
     });
   } catch (error) {

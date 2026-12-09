@@ -151,7 +151,7 @@ export default function OtpLoginModal() {
                     maxLength={10}
                     value={phone}
                     onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                    placeholder="73390 96733"
+                    placeholder="Enter your 10-digit mobile number"
                     className="form-control fw-semibold"
                     required
                   />

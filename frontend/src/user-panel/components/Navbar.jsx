@@ -40,11 +40,13 @@ export default function Navbar() {
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [tickerOrders, setTickerOrders] = useState([]);
   const [marqueeDuration, setMarqueeDuration] = useState(20);
   const trackRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
+  const isHomePage = location.pathname === '/';
 
   useEffect(() => {
     let active = true;
@@ -67,12 +69,9 @@ export default function Navbar() {
   }, [location.pathname]);
 
   const tickerMessages = useMemo(() => {
-    if (tickerOrders.length > 0) {
-      return tickerOrders.map((item) =>
-        item.type === 'list'
-          ? `${item.name} submitted a grocery list`
-          : `${item.name} placed an order`
-      );
+    const orderOnly = tickerOrders.filter((item) => item.type !== 'list');
+    if (orderOnly.length > 0) {
+      return orderOnly.map((item) => `${item.name} placed an order`);
     }
     return FALLBACK_TICKER_ITEMS;
   }, [tickerOrders]);
@@ -147,10 +146,6 @@ export default function Navbar() {
               <Clock size={14} />
               Open Daily: {STORE_INFO.timings}
             </span>
-            <span className="d-inline-flex align-items-center gap-1">
-              <Truck size={14} />
-              FREE Thanjavur Delivery above ₹{STORE_INFO.freeDeliveryThreshold}
-            </span>
           </div>
         </div>
       </div>
@@ -158,36 +153,38 @@ export default function Navbar() {
       {/* Main Navbar */}
       <div className="bg-maroon py-2 py-md-3">
         <div className="container-xl d-flex flex-wrap flex-md-nowrap align-items-center justify-content-between gap-2 gap-md-3">
-          {/* Left: Menu Trigger + Logo */}
-          <div className="d-flex align-items-center gap-2 flex-shrink-0">
+          {/* Left: Desktop Menu Trigger + Logo */}
+          <div className="d-flex align-items-center gap-2 min-w-0">
             <button
               type="button"
               onClick={() => setMenuOpen(true)}
-              className="btn p-2 rounded-3 text-white mullai-menu-trigger flex-shrink-0"
+              className="btn d-none d-md-inline-flex p-2 rounded-3 text-white mullai-menu-trigger flex-shrink-0"
               aria-label="Open navigation menu"
             >
-              <Menu size={22} />
+              <Menu size={21} />
             </button>
 
             <Link
               to="/"
-              className="d-flex align-items-center gap-2 text-decoration-none flex-shrink-0 mullai-logo-link"
+              className="d-flex align-items-center gap-2 text-decoration-none min-w-0 mullai-logo-link"
             >
               <img
                 src="/logo.png"
                 alt="Mullai & Co Logo"
                 className="mullai-logo-circle flex-shrink-0"
               />
-              <div className="lh-sm text-nowrap">
-                <div className="d-flex align-items-baseline gap-2">
-                  <span className="fs-5 fw-bold text-white text-nowrap">{STORE_INFO.nameEn}</span>
-                  <span className="small font-tamil fw-semibold text-gold text-nowrap">
+              <div className="lh-sm min-w-0">
+                <div className="d-flex align-items-baseline gap-1 gap-sm-2 flex-nowrap">
+                  <span className="fw-bold text-white text-nowrap mullai-brand-en">
+                    {STORE_INFO.nameEn}
+                  </span>
+                  <span className="font-tamil fw-semibold text-gold text-nowrap mullai-brand-ta">
                     {STORE_INFO.nameTa}
                   </span>
                 </div>
-                <p className="mb-0 mullai-location-sub d-flex align-items-center gap-1 text-nowrap">
-                  <MapPin size={12} className="text-gold flex-shrink-0" />
-                  <span>
+                <p className="mb-0 mullai-location-sub d-flex align-items-center gap-1 text-truncate">
+                  <MapPin size={11} className="text-gold flex-shrink-0" />
+                  <span className="text-truncate">
                     {pincode} • {currentPincodeInfo?.area?.split('/')[0]?.trim() || 'Thanjavur'}
                   </span>
                 </p>
@@ -205,7 +202,7 @@ export default function Navbar() {
                 onFocus={() => setSearchFocused(true)}
                 onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder='Search "arisi", "paruppu", "பொன்னி", "gingelly oil"...'
+                placeholder='Search "arisi", "paruppu", "oil"...'
                 className="form-control mullai-search-input"
               />
               {query && (
@@ -282,31 +279,43 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Right Actions */}
-          <div className="d-flex align-items-center gap-2 flex-shrink-0 order-2 order-md-3">
+          {/* Right Actions (Desktop only — Mobile uses Bottom Navbar) */}
+          <div className="d-none d-md-flex align-items-center gap-2 flex-shrink-0 order-2 order-md-3">
             <Link
-              to="/upload-list"
+              to="/products"
               className="btn d-none d-lg-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
             >
-              <FileText size={15} className="text-gold flex-shrink-0" />
-              <span>Upload List</span>
+              <ShoppingBag size={15} className="text-gold flex-shrink-0" />
+              <span>Products</span>
             </Link>
 
             <Link
               to="/my-orders"
-              className="btn d-none d-md-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
+              className="btn d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
             >
               <Package size={15} className="text-gold flex-shrink-0" />
               <span>My Orders</span>
             </Link>
 
             {isAuthenticated ? (
-              <div className="d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-profile-badge">
-                <User size={15} className="text-gold flex-shrink-0" />
-                <span className="d-none d-sm-inline text-truncate mullai-user-name">
-                  {user.name}
-                </span>
-              </div>
+              <>
+                <Link
+                  to="/profile"
+                  className="btn d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-profile-badge text-decoration-none"
+                >
+                  <User size={15} className="text-gold flex-shrink-0" />
+                  <span className="text-truncate mullai-user-name">{user.name}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowLogoutConfirm(true)}
+                  className="btn d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
+                  title="Logout"
+                >
+                  <LogOut size={15} className="text-gold flex-shrink-0" />
+                  <span>Logout</span>
+                </button>
+              </>
             ) : (
               <button
                 type="button"
@@ -314,18 +323,18 @@ export default function Navbar() {
                 className="btn d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
               >
                 <User size={15} className="text-gold flex-shrink-0" />
-                <span className="d-none d-sm-inline">OTP Login</span>
+                <span>OTP Login</span>
               </button>
             )}
 
             <button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="btn btn-gold d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn"
+              className="btn btn-gold d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn px-3"
               aria-label="Open shopping cart"
             >
               <ShoppingCart size={16} className="flex-shrink-0" />
-              <span className="d-none d-sm-inline">₹{subtotal}</span>
+              <span>₹{subtotal}</span>
               {itemCount > 0 && (
                 <span className="badge rounded-pill bg-maroon text-white">{itemCount}</span>
               )}
@@ -334,31 +343,33 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Continuous Seamless Recent Orders Marquee Ticker */}
-      <div className="bg-white border-bottom py-2 overflow-hidden mullai-marquee-wrap">
-        <div
-          ref={trackRef}
-          className="mullai-marquee-track d-flex align-items-center text-nowrap"
-          style={{
-            animationDuration: `${marqueeDuration}s`,
-            animationTimingFunction: 'linear',
-          }}
-        >
-          {[...tickerMessages, ...tickerMessages].map((msg, idx) => (
-            <span
-              key={idx}
-              className="d-inline-flex align-items-center gap-2 text-nowrap mullai-ticker-item"
-            >
-              <span className="mullai-ticker-dot" />
-              <span>{msg}</span>
-            </span>
-          ))}
+      {/* Continuous Seamless Recent Orders Marquee Ticker (Home Page Only) */}
+      {isHomePage && (
+        <div className="bg-white border-bottom py-2 overflow-hidden mullai-marquee-wrap">
+          <div
+            ref={trackRef}
+            className="mullai-marquee-track d-flex align-items-center text-nowrap"
+            style={{
+              animationDuration: `${marqueeDuration}s`,
+              animationTimingFunction: 'linear',
+            }}
+          >
+            {[...tickerMessages, ...tickerMessages].map((msg, idx) => (
+              <span
+                key={idx}
+                className="d-inline-flex align-items-center gap-2 text-nowrap mullai-ticker-item"
+              >
+                <span className="mullai-ticker-dot" />
+                <span>{msg}</span>
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Left Slide-out Menu Drawer */}
+      {/* Desktop Slide-out Menu Drawer */}
       {menuOpen && (
-        <div className="mullai-menu-overlay">
+        <div className="mullai-menu-overlay d-none d-md-flex">
           <div className="mullai-menu-backdrop" onClick={() => setMenuOpen(false)} />
 
           <aside className="mullai-menu-drawer bg-white d-flex flex-column shadow-lg">
@@ -418,19 +429,6 @@ export default function Navbar() {
                   </Link>
 
                   <Link
-                    to="/upload-list"
-                    onClick={() => setMenuOpen(false)}
-                    className={`mullai-drawer-link d-flex align-items-center justify-content-between px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/upload-list') ? 'is-active' : ''
-                      }`}
-                  >
-                    <span className="d-flex align-items-center gap-2">
-                      <FileText size={17} />
-                      <span>Handwritten Grocery List</span>
-                    </span>
-                    <span className="badge bg-gold text-maroon mullai-fast-badge">Fast Billing</span>
-                  </Link>
-
-                  <Link
                     to="/my-orders"
                     onClick={() => setMenuOpen(false)}
                     className={`mullai-drawer-link d-flex align-items-center gap-2 px-3 py-2 rounded-3 text-decoration-none ${isRouteActive('/my-orders') ? 'is-active' : ''
@@ -474,8 +472,8 @@ export default function Navbar() {
                     <button
                       type="button"
                       onClick={() => {
-                        logout();
                         setMenuOpen(false);
+                        setShowLogoutConfirm(true);
                       }}
                       className="btn btn-outline-maroon btn-sm rounded-3 d-inline-flex align-items-center gap-1"
                     >
@@ -510,6 +508,49 @@ export default function Navbar() {
               </div>
             </div>
           </aside>
+        </div>
+      )}
+
+      {/* Desktop Logout Confirmation Modal */}
+      {showLogoutConfirm && (
+        <div
+          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+          style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 1090 }}
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setShowLogoutConfirm(false)}
+        >
+          <div
+            className="bg-white rounded-4 shadow-lg p-4 w-100"
+            style={{ maxWidth: 380, borderTop: '4px solid #7A1C1C' }}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="d-flex align-items-center gap-2 text-maroon fw-bold mb-2">
+              <LogOut size={19} />
+              <span>Confirm Logout</span>
+            </div>
+            <p className="small text-dark mb-4">Are you sure you want to logout?</p>
+            <div className="d-flex justify-content-end gap-2">
+              <button
+                type="button"
+                onClick={() => setShowLogoutConfirm(false)}
+                className="btn btn-light border btn-sm rounded-3 px-3 py-2 fw-semibold"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowLogoutConfirm(false);
+                  logout();
+                  navigate('/');
+                }}
+                className="btn btn-maroon btn-sm rounded-3 px-3 py-2 fw-bold text-gold"
+              >
+                Yes, Logout
+              </button>
+            </div>
+          </div>
         </div>
       )}
     </header>

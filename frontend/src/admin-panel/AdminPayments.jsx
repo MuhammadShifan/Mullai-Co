@@ -165,7 +165,7 @@ Please share your Name and this OTP at handover.`;
               required
               value={upiId}
               onChange={(e) => setUpiId(e.target.value)}
-              placeholder="e.g. your-test-upi@okaxis"
+              placeholder="Enter active Shop UPI ID"
               className="form-control fw-semibold rounded-3"
             />
           </div>

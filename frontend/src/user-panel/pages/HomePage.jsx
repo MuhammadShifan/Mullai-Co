@@ -168,14 +168,13 @@ export default function HomePage() {
 
       {/* Trust Strip */}
       <section className="container-xl">
-        <div className="row g-3">
+        <div className="row row-cols-1 row-cols-md-3 g-3">
           {[
             { icon: BadgePercent, title: 'Wholesale Rates', sub: 'Save 15%–30% on every item' },
-            { icon: Truck, title: 'Free Thanjavur Delivery', sub: `On orders above ₹${STORE_INFO.freeDeliveryThreshold}` },
             { icon: Store, title: 'Store Pickup Ready', sub: 'Kollupettai Street, Keelavasal' },
             { icon: ShieldCheck, title: 'Fresh Delta Stock', sub: 'Cleaned & packed daily' },
           ].map((item) => (
-            <div key={item.title} className="col-6 col-lg-3">
+            <div key={item.title} className="col">
               <div className="mullai-card p-3 d-flex align-items-center gap-3 h-100">
                 <div className="trust-icon-box d-flex align-items-center justify-content-center flex-shrink-0">
                   <item.icon size={20} />
@@ -212,8 +211,8 @@ export default function HomePage() {
             <p className="small text-muted mb-3">
               Products added from the Admin Panel will appear here automatically.
             </p>
-            <Link to="/upload-list" className="btn btn-outline-maroon btn-sm rounded-3 px-4 py-2">
-              Upload Handwritten List Instead
+            <Link to="/products" className="btn btn-outline-maroon btn-sm rounded-3 px-4 py-2">
+              Browse All Groceries
             </Link>
           </div>
         ) : (
@@ -225,53 +224,6 @@ export default function HomePage() {
             ))}
           </div>
         )}
-      </section>
-
-      {/* Prominent Upload Handwritten Grocery List CTA Banner */}
-      <section className="container-xl">
-        <div className="rounded-4 p-4 p-md-5 upload-cta-banner shadow-sm">
-          <div className="row align-items-center g-4">
-            <div className="col-12 col-md-8 d-flex flex-column gap-2">
-              <div>
-                <span className="badge rounded-pill bg-maroon d-inline-flex align-items-center gap-1 px-3 py-2">
-                  <Camera size={14} className="text-gold" />
-                  No Time to Search Item by Item?
-                </span>
-              </div>
-              <h2 className="h3 fw-bold text-maroon mb-0">
-                Upload Your Handwritten Grocery List
-              </h2>
-              <p className="small font-tamil fw-semibold text-dark mb-0">
-                உங்கள் கையெழுத்து மளிகை பட்டியலை புகைப்படம் எடுத்து அனுப்புங்கள் — நாங்கள் பேக் செய்து வீட்டிற்கே டெலிவரி செய்கிறோம்!
-              </p>
-              <p className="small text-muted mb-0 upload-cta-copy">
-                Snap a photo of your Tamil or English monthly grocery chitty. Our Kollupettai Street
-                billing team will prepare your wholesale-priced bill and deliver it to your doorstep.
-              </p>
-            </div>
-
-            <div className="col-12 col-md-4 d-flex flex-column gap-2">
-              <Link
-                to="/upload-list"
-                className="btn btn-maroon w-100 rounded-3 py-2 d-flex align-items-center justify-content-center gap-2"
-              >
-                <Camera size={16} className="text-gold" />
-                Upload List Photo
-              </Link>
-              <a
-                href={`https://wa.me/${STORE_INFO.whatsappNumber}?text=${encodeURIComponent(
-                  'Vanakkam Mullai & Co! I want to send my handwritten Grocery list.'
-                )}`}
-                target="_blank"
-                rel="noreferrer"
-                className="btn btn-leaf-green w-100 rounded-3 py-2 d-flex align-items-center justify-content-center gap-2"
-              >
-                <MessageCircle size={16} />
-                Send List on WhatsApp
-              </a>
-            </div>
-          </div>
-        </div>
       </section>
 
       {/* Monthly Budget Combos */}

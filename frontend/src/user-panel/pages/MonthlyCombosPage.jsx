@@ -38,10 +38,10 @@ export default function MonthlyCombosPage() {
           <Boxes size={36} className="text-maroon mb-2" />
           <h2 className="h6 fw-bold text-dark">No Monthly Combos Available Right Now</h2>
           <p className="small text-muted mb-3">
-            You can browse individual wholesale groceries or upload your handwritten monthly list.
+            You can browse individual wholesale groceries in our catalog.
           </p>
-          <Link to="/upload-list" className="btn btn-maroon btn-sm rounded-3 px-4 py-2 fw-bold">
-            Upload Grocery List
+          <Link to="/products" className="btn btn-maroon btn-sm rounded-3 px-4 py-2 fw-bold">
+            Browse All Products
           </Link>
         </div>
       ) : (

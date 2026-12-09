@@ -1,16 +1,17 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { FileUp, Grid, Home, Package, ShoppingCart, User } from 'lucide-react';
+import { Grid, Home, Package, ShoppingCart, User } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import './MobileBottomNav.css';
 
 export default function MobileBottomNav() {
   const location = useLocation();
-  const { itemCount, setIsCartOpen } = useCart();
+  const { itemCount, isCartOpen, setIsCartOpen } = useCart();
   const { isAuthenticated, setIsLoginModalOpen } = useAuth();
 
-  const isActive = (path) => location.pathname === path;
+  const isActive = (path) => !isCartOpen && location.pathname === path;
+  const isCartTabActive = isCartOpen || location.pathname === '/cart';
 
   return (
     <nav className="d-md-none fixed-bottom bg-white border-top mobile-bottom-nav">
@@ -18,6 +19,7 @@ export default function MobileBottomNav() {
         <div className="col">
           <Link
             to="/"
+            onClick={() => setIsCartOpen(false)}
             className={`d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item ${
               isActive('/') ? 'is-active' : ''
             }`}
@@ -30,6 +32,7 @@ export default function MobileBottomNav() {
         <div className="col">
           <Link
             to="/products"
+            onClick={() => setIsCartOpen(false)}
             className={`d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item ${
               isActive('/products') ? 'is-active' : ''
             }`}
@@ -42,6 +45,7 @@ export default function MobileBottomNav() {
         <div className="col">
           <Link
             to="/my-orders"
+            onClick={() => setIsCartOpen(false)}
             className={`d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item ${
               isActive('/my-orders') ? 'is-active' : ''
             }`}
@@ -52,24 +56,12 @@ export default function MobileBottomNav() {
         </div>
 
         <div className="col">
-          <Link
-            to="/upload-list"
-            className={`d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item mobile-nav-upload ${
-              isActive('/upload-list') ? 'is-active' : ''
-            }`}
-          >
-            <div className="mobile-upload-circle d-flex align-items-center justify-content-center">
-              <FileUp size={15} />
-            </div>
-            <span>List</span>
-          </Link>
-        </div>
-
-        <div className="col">
           <button
             type="button"
-            onClick={() => setIsCartOpen(true)}
-            className="btn btn-link w-100 p-0 d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item"
+            onClick={() => setIsCartOpen((prev) => !prev)}
+            className={`btn btn-link w-100 p-0 d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item ${
+              isCartTabActive ? 'is-active' : ''
+            }`}
           >
             <div className="position-relative">
               <ShoppingCart size={19} />
@@ -85,14 +77,23 @@ export default function MobileBottomNav() {
 
         <div className="col">
           {isAuthenticated ? (
-            <div className="d-flex flex-column align-items-center justify-content-center mobile-nav-item is-active">
+            <Link
+              to="/profile"
+              onClick={() => setIsCartOpen(false)}
+              className={`d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item ${
+                isActive('/profile') ? 'is-active' : ''
+              }`}
+            >
               <User size={19} />
-              <span>Logged In</span>
-            </div>
+              <span>Profile</span>
+            </Link>
           ) : (
             <button
               type="button"
-              onClick={() => setIsLoginModalOpen(true)}
+              onClick={() => {
+                setIsCartOpen(false);
+                setIsLoginModalOpen(true);
+              }}
               className="btn btn-link w-100 p-0 d-flex flex-column align-items-center justify-content-center text-decoration-none mobile-nav-item"
             >
               <User size={19} />

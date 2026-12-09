@@ -53,7 +53,7 @@ export default function AutoUpiPayBox({
   onPaid,
 }) {
   const [upiSettings, setUpiSettings] = useState({
-    upiId: import.meta.env.VITE_STORE_UPI_ID || 'your-test-upi@okaxis',
+    upiId: import.meta.env.VITE_STORE_UPI_ID || '',
     merchantName: 'Mullai & Co',
   });
   const [selectedApp, setSelectedApp] = useState('GPay');

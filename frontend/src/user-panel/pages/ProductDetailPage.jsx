@@ -217,7 +217,7 @@ export default function ProductDetailPage() {
                     <Truck size={16} className="text-leaf-green flex-shrink-0" />
                     <span>
                       <strong>
-                        {product.deliveryInfo || `Free Delivery above ₹${STORE_INFO.freeDeliveryThreshold}`}
+                        {product.deliveryInfo || 'Same-day Thanjavur Delivery or Free Store Pickup'}
                       </strong>
                     </span>
                   </div>

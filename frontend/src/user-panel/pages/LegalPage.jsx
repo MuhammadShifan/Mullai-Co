@@ -26,8 +26,8 @@ const LEGAL_CONTENT = {
         body: 'All prices displayed are wholesale retail rates applicable for Thanjavur deliveries and Kollupettai Street store pickups. Grain and oil prices may reflect daily market revisions.',
       },
       {
-        heading: 'Delivery Slots',
-        body: `Free home delivery is available across serviceable Thanjavur pincodes for orders above ₹${STORE_INFO.freeDeliveryThreshold}. Store pickup is always free during ${STORE_INFO.timings}.`,
+        heading: 'Delivery & Pickup',
+        body: `Standard Thanjavur home delivery (₹${STORE_INFO.standardDeliveryFee}) is available across serviceable pincodes. Store pickup is always free during ${STORE_INFO.timings}.`,
       },
     ],
   },

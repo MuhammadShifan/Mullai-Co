@@ -10,6 +10,18 @@ const savedAddressSchema = new mongoose.Schema(
   { _id: true }
 );
 
+const savedDeliveryDetailsSchema = new mongoose.Schema(
+  {
+    fullName: { type: String, default: '', trim: true },
+    doorStreet: { type: String, default: '', trim: true },
+    area: { type: String, default: '', trim: true },
+    city: { type: String, default: '', trim: true },
+    pincode: { type: String, default: '', trim: true },
+    landmark: { type: String, default: '', trim: true },
+  },
+  { _id: false }
+);
+
 const userSchema = new mongoose.Schema(
   {
     mobile: { type: String, required: true, unique: true, trim: true },
@@ -19,6 +31,7 @@ const userSchema = new mongoose.Schema(
       enum: ['customer', 'admin'],
       default: 'customer',
     },
+    savedDeliveryDetails: { type: savedDeliveryDetailsSchema, default: () => ({}) },
     savedAddresses: { type: [savedAddressSchema], default: [] },
   },
   { timestamps: true }

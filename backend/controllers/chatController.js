@@ -155,7 +155,7 @@ const STORE_DELIVERY_CONTEXT = `Store: Mullai & Co (முல்லை & கோ)
 Timings: 9:00 AM - 9:30 PM (all days).
 Delivery: FREE delivery across serviceable Thanjavur pincodes on orders ₹500 and above; ₹40 standard delivery fee below ₹500.
 Serviceable Thanjavur Pincodes: 613001 (Keelavasal/Big Temple/East Gate), 613002 (Medical College Rd/Sundaram Nagar), 613004 (Srinivasapuram/Vallam Rd), 613005 (New Bus Stand/Nanjikottai Rd), 613006 (Palliagraharam/Karanthai), 613007 (Membalam/Anna Nagar/Rahuman Nagar) [Same-day delivery], and 613009 (Vilar/Trichy Main Rd).
-Ordering: Customers can add items to cart on the website or upload a handwritten/typed grocery list at /upload-list. Store contact: +91 73390 96733.`;
+Ordering: Customers can add items to cart on the website and checkout via instant UPI. Store contact: +91 63814 03151.`;
 
 const escapeRegex = (str) => str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

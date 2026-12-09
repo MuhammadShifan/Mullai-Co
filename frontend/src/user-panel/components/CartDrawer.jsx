@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -14,25 +14,34 @@ export default function CartDrawer() {
     subtotal,
     totalMrp,
     wholesaleSavings,
-    amountForFreeDelivery,
-    freeDeliveryProgress,
     isCartOpen,
     setIsCartOpen,
     updateQuantity,
     removeFromCart,
   } = useCart();
   const { isAuthenticated, openLoginModal } = useAuth();
+  const [headerHeight, setHeaderHeight] = useState(146);
+
+  useEffect(() => {
+    if (!isCartOpen) return undefined;
+    const measureHeader = () => {
+      const headerEl = document.querySelector('.mullai-header');
+      if (headerEl) {
+        setHeaderHeight(Math.round(headerEl.getBoundingClientRect().height));
+      }
+    };
+    measureHeader();
+    window.addEventListener('resize', measureHeader);
+    return () => window.removeEventListener('resize', measureHeader);
+  }, [isCartOpen]);
 
   if (!isCartOpen) return null;
 
-  const deliveryFee =
-    subtotal === 0 || subtotal >= STORE_INFO.freeDeliveryThreshold
-      ? 0
-      : STORE_INFO.standardDeliveryFee;
+  const deliveryFee = subtotal === 0 ? 0 : STORE_INFO.standardDeliveryFee;
   const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   return (
-    <div className="cart-drawer-overlay">
+    <div className="cart-drawer-overlay" style={{ '--mullai-header-h': `${headerHeight}px` }}>
       <div className="cart-drawer-backdrop" onClick={() => setIsCartOpen(false)} />
 
       <aside className="cart-drawer-panel d-flex flex-column bg-white shadow-lg">
@@ -55,26 +64,6 @@ export default function CartDrawer() {
           >
             <X size={20} />
           </button>
-        </div>
-
-        {/* Free Delivery Progress Bar */}
-        <div className="px-4 py-3 bg-leaf-green-light border-bottom">
-          <div className="d-flex align-items-center gap-2 small fw-semibold text-leaf-green mb-2">
-            <Truck size={16} className="flex-shrink-0" />
-            {amountForFreeDelivery > 0 ? (
-              <span>
-                Add <strong>₹{amountForFreeDelivery}</strong> more for{' '}
-                <strong className="text-decoration-underline">FREE Thanjavur delivery</strong>
-              </span>
-            ) : (
-              <span>Unlocked! FREE Thanjavur Home Delivery on this order 🎉</span>
-            )}
-          </div>
-          <progress
-            className="mullai-delivery-progress"
-            value={freeDeliveryProgress}
-            max="100"
-          />
         </div>
 
         {/* Cart Items */}
