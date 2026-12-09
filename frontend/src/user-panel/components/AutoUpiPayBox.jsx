@@ -382,31 +382,7 @@ export default function AutoUpiPayBox({
         </button>
 
         {showQr && (
-          <div className="mt-3 p-3 rounded-4 bg-white border d-flex flex-column align-items-center gap-3">
-            <div
-              className="w-100 rounded-3 p-3 text-start d-flex align-items-start gap-2"
-              style={{
-                backgroundColor: '#fef9e7',
-                border: '1.5px solid #facc15',
-              }}
-            >
-              <QrCode size={18} className="text-maroon flex-shrink-0 mt-1" />
-              <div className="small">
-                <div className="fw-bold text-maroon">
-                  Scan this QR code using GPay, PhonePe, Paytm, or any UPI app to pay ₹
-                  {numericAmount.toLocaleString('en-IN')}
-                </div>
-                <div className="text-dark mt-1" style={{ fontSize: '0.78rem' }}>
-                  Amount auto-fills automatically. Once you enter your UPI PIN, this page will
-                  confirm your order automatically.
-                </div>
-                <div className="font-tamil text-muted mt-1" style={{ fontSize: '0.74rem' }}>
-                  எந்த UPI ஆப் மூலமாகவும் இந்த QR குறியீட்டை ஸ்கேன் செய்து ₹
-                  {numericAmount.toLocaleString('en-IN')} செலுத்தவும்.
-                </div>
-              </div>
-            </div>
-
+          <div className="mt-3 p-3 rounded-4 bg-white border d-flex flex-column align-items-center gap-2">
             {qrDataUrl ? (
               <img
                 src={qrDataUrl}

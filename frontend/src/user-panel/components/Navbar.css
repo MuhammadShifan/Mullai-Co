@@ -220,6 +220,38 @@
   background-color: rgba(255, 255, 255, 0.15);
 }
 
+.mullai-top-nav-link {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.88);
+  padding: 6px 2px;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+
+.mullai-top-nav-link:hover,
+.mullai-top-nav-link.is-active {
+  color: var(--brand-gold);
+  border-bottom-color: var(--brand-gold);
+}
+
+.mullai-icon-profile-btn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.mullai-icon-profile-btn:hover {
+  background-color: rgba(255, 255, 255, 0.22);
+  color: var(--brand-gold);
+}
+
 .mullai-menu-overlay {
   position: fixed;
   inset: 0;

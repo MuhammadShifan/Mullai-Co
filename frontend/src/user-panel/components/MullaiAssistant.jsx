@@ -423,6 +423,7 @@ export default function MullaiAssistant() {
           <span className="mullai-launcher-icon w-100 h-100 border-0">
             <img src="/aiLogo.png" alt="Mullai AI" className="mullai-mascot-img" />
           </span>
+          <span className="mullai-launcher-pill">Ask Mullai</span>
         </button>
       )}
 

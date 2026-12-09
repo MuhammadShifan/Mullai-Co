@@ -19,7 +19,25 @@
   user-select: none;
   transition: box-shadow 0.2s ease, bottom 0.22s ease;
   -webkit-tap-highlight-color: transparent;
-  overflow: hidden;
+  overflow: visible;
+}
+
+.mullai-launcher-pill {
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #7a1c1c;
+  color: #facc15;
+  border: 1px solid rgba(250, 204, 21, 0.65);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 1px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+  pointer-events: none;
 }
 
 .mullai-launcher.is-dragging {

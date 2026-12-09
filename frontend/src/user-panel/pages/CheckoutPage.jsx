@@ -12,7 +12,7 @@ import {
 import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useDelivery } from '../../context/DeliveryContext';
-import { STORE_INFO, THANJAVUR_PINCODES } from '../../data/storeConfig';
+import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from '../components/PriceBreakdown';
 import AutoUpiPayBox from '../components/AutoUpiPayBox';
 import './CheckoutPage.css';
@@ -22,14 +22,13 @@ export default function CheckoutPage() {
   const { cartItems, subtotal, totalMrp, wholesaleSavings, clearCart } = useCart();
   const { user, isAuthenticated, openLoginModal, addresses, createOrder } = useAuth();
   const {
-    pincode,
     checkPincode,
     deliveryType,
     setDeliveryType,
   } = useDelivery();
 
-  const [pinInput, setPinInput] = useState(pincode);
-  const [pinStatus, setPinStatus] = useState(() => checkPincode(pincode));
+  const [pinInput, setPinInput] = useState('');
+  const [pinStatus, setPinStatus] = useState({ valid: false, pincode: '' });
   const [customerName, setCustomerName] = useState('');
   const [phone, setPhone] = useState('');
   const [doorNumber, setDoorNumber] = useState('');
@@ -220,195 +219,178 @@ export default function CheckoutPage() {
       <h1 className="h4 fw-bold text-maroon mb-4">Checkout</h1>
 
       <form onSubmit={handlePlaceOrder} className="row g-4 align-items-start">
-        <div className="col-12 col-lg-8 d-flex flex-column gap-4">
-          {/* 1. Pincode Checker */}
-          <div className="mullai-card p-4 d-flex flex-column gap-3">
-            <div className="d-flex align-items-center gap-2">
-              <MapPin size={19} className="text-maroon" />
-              <h2 className="h6 fw-bold text-dark mb-0">1. Check Thanjavur Delivery Pincode</h2>
-            </div>
+        <div className="col-12 col-lg-8">
+          <div className="mullai-card p-4 p-md-5 d-flex flex-column gap-4 bg-white rounded-4 border shadow-sm">
+            {/* Delivery Method */}
+            <div className="d-flex flex-column gap-3">
+              <h2 className="h6 fw-bold text-maroon mb-0">Delivery Method</h2>
 
-            <div className="d-flex flex-wrap gap-2">
-              <input
-                type="text"
-                maxLength={6}
-                value={pinInput}
-                onChange={(e) => setPinInput(e.target.value.replace(/\D/g, ''))}
-                placeholder="Enter 6-digit pincode (e.g. 613001)"
-                className="form-control fw-bold checkout-pin-input"
-              />
-              <button
-                type="button"
-                onClick={handlePinCheck}
-                className="btn btn-maroon rounded-3 px-4"
-              >
-                Check Pincode
-              </button>
-            </div>
-
-            <div className="d-flex flex-wrap gap-1">
-              {THANJAVUR_PINCODES.slice(0, 5).map((p) => (
-                <button
-                  key={p.pincode}
-                  type="button"
-                  onClick={() => {
-                    setPinInput(p.pincode);
-                    setPinStatus(checkPincode(p.pincode));
-                  }}
-                  className={`btn btn-sm rounded-2 fw-bold ${
-                    pinInput === p.pincode
-                      ? 'btn-outline-maroon bg-maroon-light'
-                      : 'btn-light border text-muted'
-                  }`}
-                >
-                  {p.pincode}
-                </button>
-              ))}
-            </div>
-
-            {pinStatus.valid ? (
-              <p className="small fw-bold text-leaf-green bg-leaf-green-light p-2 rounded-3 mb-0 d-flex align-items-center gap-2">
-                <CheckCircle2 size={16} className="flex-shrink-0" />
-                Deliverable to {pinStatus.area} ({pinStatus.pincode}) •{' '}
-                {pinStatus.sameDay ? 'Same-Day Delivery Available' : 'Next-Day Delivery'}
-              </p>
-            ) : (
-              <p className="small fw-bold text-warning-emphasis bg-warning-subtle p-2 rounded-3 mb-0">
-                Pincode {pinStatus.pincode} is outside Thanjavur city limits. You can still choose{' '}
-                <strong>Store Pickup</strong> at Kollupettai Street!
-              </p>
-            )}
-          </div>
-
-          {/* 2. Delivery Type & Address */}
-          <div className="mullai-card p-4 d-flex flex-column gap-3">
-            <h2 className="h6 fw-bold text-dark mb-0">2. Choose Delivery Type &amp; Address</h2>
-
-            <div className="row g-3">
-              <div className="col-12 col-sm-6">
-                <button
-                  type="button"
-                  onClick={() => setDeliveryType('home')}
-                  className={`w-100 p-3 rounded-4 text-start checkout-option-card ${
-                    deliveryType === 'home' ? 'is-maroon-active' : ''
-                  }`}
-                >
-                  <div className="d-flex align-items-start gap-2">
-                    <Truck size={19} className="text-maroon flex-shrink-0 mt-1" />
-                    <div>
-                      <div className="fw-bold small text-dark">Home Delivery</div>
-                      <p className="mb-0 text-muted checkout-sub-text">
-                        Delivered to your doorstep in Thanjavur
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              </div>
-
-              <div className="col-12 col-sm-6">
-                <button
-                  type="button"
-                  onClick={() => setDeliveryType('pickup')}
-                  className={`w-100 p-3 rounded-4 text-start checkout-option-card ${
-                    deliveryType === 'pickup' ? 'is-green-active' : ''
-                  }`}
-                >
-                  <div className="d-flex align-items-start gap-2">
-                    <Store size={19} className="text-leaf-green flex-shrink-0 mt-1" />
-                    <div>
-                      <div className="fw-bold small text-dark">Store Pickup (FREE)</div>
-                      <p className="mb-0 text-muted checkout-sub-text">
-                        Collect ready-packed from Kollupettai Street
-                      </p>
-                    </div>
-                  </div>
-                </button>
-              </div>
-            </div>
-
-            {deliveryType === 'pickup' && (
-              <div className="p-3 rounded-3 bg-light border small text-dark">
-                <strong>Pickup Counter:</strong> {STORE_INFO.address} • Open {STORE_INFO.timings}.
-                Your bill &amp; packed bags will be ready within 45 minutes.
-              </div>
-            )}
-
-            <div className="row g-3 pt-1">
-              <div className="col-12 col-sm-6">
-                <label className="form-label small fw-bold mb-1">Full Name *</label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Enter your name"
-                  className="form-control rounded-3"
-                />
-              </div>
-              <div className="col-12 col-sm-6">
-                <label className="form-label small fw-bold mb-1">Mobile Number *</label>
-                <input
-                  type="tel"
-                  required
-                  maxLength={10}
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                  placeholder="10-digit mobile number"
-                  className="form-control rounded-3"
-                />
-              </div>
-            </div>
-
-            {deliveryType === 'home' && (
               <div className="row g-3">
                 <div className="col-12 col-sm-6">
-                  <label className="form-label small fw-bold mb-1">Door Number *</label>
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryType('home')}
+                    className={`w-100 p-3 rounded-4 text-start checkout-option-card ${
+                      deliveryType === 'home' ? 'is-maroon-active' : ''
+                    }`}
+                  >
+                    <div className="d-flex align-items-start gap-2">
+                      <Truck size={19} className="text-maroon flex-shrink-0 mt-1" />
+                      <div>
+                        <div className="fw-bold small text-dark">Home Delivery</div>
+                        <p className="mb-0 text-muted checkout-sub-text">
+                          Delivered to your doorstep in Thanjavur
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+
+                <div className="col-12 col-sm-6">
+                  <button
+                    type="button"
+                    onClick={() => setDeliveryType('pickup')}
+                    className={`w-100 p-3 rounded-4 text-start checkout-option-card ${
+                      deliveryType === 'pickup' ? 'is-green-active' : ''
+                    }`}
+                  >
+                    <div className="d-flex align-items-start gap-2">
+                      <Store size={19} className="text-leaf-green flex-shrink-0 mt-1" />
+                      <div>
+                        <div className="fw-bold small text-dark">Store Pickup (FREE)</div>
+                        <p className="mb-0 text-muted checkout-sub-text">
+                          Collect ready-packed from Kollupettai Street
+                        </p>
+                      </div>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {deliveryType === 'pickup' && (
+                <div className="p-3 rounded-3 bg-light border small text-dark">
+                  <strong>Pickup Counter:</strong> {STORE_INFO.address} • Open {STORE_INFO.timings}.
+                  Your bill &amp; packed bags will be ready within 45 minutes.
+                </div>
+              )}
+            </div>
+
+            {/* Customer & Address Details */}
+            <div className="border-top pt-4 d-flex flex-column gap-3">
+              <h2 className="h6 fw-bold text-maroon mb-0">Customer &amp; Address Details</h2>
+
+              <div className="row g-3">
+                <div className="col-12 col-sm-6">
+                  <label className="form-label small fw-bold mb-1">Full Name *</label>
                   <input
                     type="text"
                     required
-                    value={doorNumber}
-                    onChange={(e) => setDoorNumber(e.target.value)}
-                    placeholder="e.g., 42, Flat 2B"
+                    value={customerName}
+                    onChange={(e) => setCustomerName(e.target.value)}
+                    placeholder="Enter your full name"
                     className="form-control rounded-3"
+                    style={{ height: 44 }}
                   />
                 </div>
                 <div className="col-12 col-sm-6">
-                  <label className="form-label small fw-bold mb-1">Street / Area *</label>
+                  <label className="form-label small fw-bold mb-1">Mobile Number *</label>
                   <input
-                    type="text"
+                    type="tel"
                     required
-                    value={streetArea}
-                    onChange={(e) => setStreetArea(e.target.value)}
-                    placeholder="e.g., South Rampart, Keelavasal"
+                    maxLength={10}
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
+                    placeholder="Enter 10-digit mobile number"
                     className="form-control rounded-3"
+                    style={{ height: 44 }}
                   />
                 </div>
-                <div className="col-12">
-                  <label className="form-label small fw-bold mb-1">Landmark</label>
-                  <input
-                    type="text"
-                    value={landmark}
-                    onChange={(e) => setLandmark(e.target.value)}
-                    placeholder="e.g., Near Big Temple"
-                    className="form-control rounded-3"
-                  />
-                </div>
-              </div>
-            )}
-          </div>
 
-          {/* 3. Payment Method */}
-          <div className="mullai-card p-4 d-flex flex-column gap-2">
-            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2">
-              <h2 className="h6 fw-bold text-dark mb-0">3. Instant Shop UPI QR Payment</h2>
-              <span className="badge rounded-pill bg-gold text-maroon small">
+                {deliveryType === 'home' && (
+                  <>
+                    <div className="col-12 col-sm-6">
+                      <label className="form-label small fw-bold mb-1">Door Number *</label>
+                      <input
+                        type="text"
+                        required
+                        value={doorNumber}
+                        onChange={(e) => setDoorNumber(e.target.value)}
+                        placeholder="Enter door / flat number"
+                        className="form-control rounded-3"
+                        style={{ height: 44 }}
+                      />
+                    </div>
+                    <div className="col-12 col-sm-6">
+                      <label className="form-label small fw-bold mb-1">Street / Area *</label>
+                      <input
+                        type="text"
+                        required
+                        value={streetArea}
+                        onChange={(e) => setStreetArea(e.target.value)}
+                        placeholder="Enter street & locality"
+                        className="form-control rounded-3"
+                        style={{ height: 44 }}
+                      />
+                    </div>
+                    <div className="col-12 col-sm-6">
+                      <label className="form-label small fw-bold mb-1">Pincode *</label>
+                      <input
+                        type="text"
+                        required
+                        inputMode="numeric"
+                        maxLength={6}
+                        value={pinInput}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, '').slice(0, 6);
+                          setPinInput(val);
+                          if (val.length === 6) {
+                            setPinStatus(checkPincode(val));
+                          } else {
+                            setPinStatus({ valid: false, pincode: val });
+                          }
+                        }}
+                        placeholder="Enter 6-digit pincode"
+                        className="form-control rounded-3"
+                        style={{ height: 44 }}
+                      />
+                      {pinInput.length === 6 && (
+                        <div className="mt-1" style={{ fontSize: '0.74rem' }}>
+                          {pinStatus.valid ? (
+                            <span className="text-leaf-green fw-bold d-inline-flex align-items-center gap-1">
+                              <CheckCircle2 size={13} />
+                              Deliverable to {pinStatus.area} ({pinStatus.pincode})
+                            </span>
+                          ) : (
+                            <span className="text-warning-emphasis fw-semibold">
+                              Outside Thanjavur city limits — Store Pickup is always available.
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                    <div className="col-12 col-sm-6">
+                      <label className="form-label small fw-bold mb-1">Landmark</label>
+                      <input
+                        type="text"
+                        value={landmark}
+                        onChange={(e) => setLandmark(e.target.value)}
+                        placeholder="Enter nearby landmark (optional)"
+                        className="form-control rounded-3"
+                        style={{ height: 44 }}
+                      />
+                    </div>
+                  </>
+                )}
+              </div>
+            </div>
+
+            {/* Payment Method */}
+            <div className="border-top pt-4 d-flex flex-wrap align-items-center justify-content-between gap-2">
+              <h2 className="h6 fw-bold text-maroon mb-0">Payment Method</h2>
+              <span className="badge rounded-pill bg-gold text-maroon fw-bold px-3 py-2">
                 Online Payment Only — ₹0 Gateway Fee
               </span>
             </div>
-            <p className="small text-muted mb-0">
-              Click <strong>Proceed to Pay</strong> below to generate your unique Shop UPI QR &amp;
-              GPay / PhonePe one-tap link. Your order confirms automatically once payment arrives.
-            </p>
           </div>
         </div>
 
