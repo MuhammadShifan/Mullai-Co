@@ -104,16 +104,42 @@
   background-color: var(--brand-gold);
 }
 
+.trust-feature-card {
+  border-radius: 14px;
+}
+
 .trust-icon-box {
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background-color: var(--brand-maroon-light);
   color: var(--brand-maroon);
 }
 
-.trust-sub {
+.trust-title {
   font-size: 0.72rem;
+  line-height: 1.2;
+}
+
+.trust-sub {
+  font-size: 0.64rem;
+  line-height: 1.25;
+}
+
+@media (min-width: 768px) {
+  .trust-icon-box {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+  }
+
+  .trust-title {
+    font-size: 0.88rem;
+  }
+
+  .trust-sub {
+    font-size: 0.72rem;
+  }
 }
 
 .category-tile {

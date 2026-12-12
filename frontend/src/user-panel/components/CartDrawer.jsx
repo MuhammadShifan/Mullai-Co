@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2, Truck, X } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -20,19 +20,14 @@ export default function CartDrawer() {
     removeFromCart,
   } = useCart();
   const { isAuthenticated, openLoginModal } = useAuth();
-  const [headerHeight, setHeaderHeight] = useState(146);
 
   useEffect(() => {
     if (!isCartOpen) return undefined;
-    const measureHeader = () => {
-      const headerEl =
-        document.querySelector('.mullai-header') ||
-        document.querySelector('.subpage-topbar');
-      setHeaderHeight(headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 0);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
     };
-    measureHeader();
-    window.addEventListener('resize', measureHeader);
-    return () => window.removeEventListener('resize', measureHeader);
   }, [isCartOpen]);
 
   if (!isCartOpen) return null;
@@ -41,12 +36,12 @@ export default function CartDrawer() {
   const finalTotal = Math.max(0, subtotal + deliveryFee);
 
   return (
-    <div className="cart-drawer-overlay" style={{ '--mullai-header-h': `${headerHeight}px` }}>
+    <div className="cart-drawer-overlay">
       <div className="cart-drawer-backdrop" onClick={() => setIsCartOpen(false)} />
 
       <aside className="cart-drawer-panel d-flex flex-column bg-white shadow-lg">
         {/* Header */}
-        <div className="bg-maroon px-4 py-3 d-flex align-items-center justify-content-between">
+        <div className="bg-maroon px-4 py-3 d-flex align-items-center justify-content-between flex-shrink-0">
           <div className="d-flex align-items-center gap-2">
             <ShoppingBag size={20} className="text-gold" />
             <div>
@@ -67,7 +62,7 @@ export default function CartDrawer() {
         </div>
 
         {/* Cart Items */}
-        <div className="flex-grow-1 overflow-y-auto px-4 py-3 cart-drawer-body d-flex flex-column gap-3">
+        <div className="px-3 px-sm-4 py-3 cart-drawer-body d-flex flex-column gap-3">
           {cartItems.length === 0 ? (
             <div className="my-auto text-center py-5">
               <div className="cart-empty-icon mx-auto mb-3 d-flex align-items-center justify-content-center">
@@ -166,7 +161,7 @@ export default function CartDrawer() {
 
         {/* Footer Summary */}
         {cartItems.length > 0 && (
-          <div className="border-top bg-white p-4 d-flex flex-column gap-3">
+          <div className="border-top bg-white p-3 p-sm-4 d-flex flex-column gap-3 flex-shrink-0">
             <PriceBreakdown
               totalMrp={totalMrp}
               wholesaleSavings={wholesaleSavings}

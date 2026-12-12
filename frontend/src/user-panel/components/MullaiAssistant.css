@@ -1,8 +1,8 @@
 .mullai-launcher {
   position: fixed;
   z-index: 1035;
-  width: 44px;
-  height: 44px;
+  width: 54px;
+  height: 54px;
   padding: 0;
   display: inline-flex;
   align-items: center;
@@ -27,7 +27,7 @@
 
 .mullai-launcher-pill {
   position: absolute;
-  bottom: -8px;
+  bottom: -9px;
   left: 50%;
   transform: translateX(-50%);
   background-color: #7a1c1c;
@@ -85,8 +85,8 @@
 .mullai-mascot-img {
   width: 100%;
   height: 100%;
-  padding: 2px;
-  object-fit: contain;
+  padding: 0;
+  object-fit: cover;
   object-position: center;
   display: block;
 }
@@ -107,9 +107,10 @@
   right: 12px;
   bottom: 80px;
   z-index: 1045;
-  width: calc(100vw - 24px);
-  max-width: 350px;
-  height: min(400px, 60vh);
+  width: 82vw;
+  max-width: 300px;
+  height: 470px;
+  max-height: 68vh;
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
@@ -160,10 +161,17 @@
 }
 
 .mullai-avatar {
-  width: 38px;
-  height: 38px;
+  width: 34px;
+  height: 34px;
   position: relative;
   flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .mullai-avatar {
+    width: 38px;
+    height: 38px;
+  }
 }
 
 .mullai-avatar-img {

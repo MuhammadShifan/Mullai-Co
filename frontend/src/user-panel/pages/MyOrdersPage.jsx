@@ -17,7 +17,6 @@ import { useCart } from '../../context/CartContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import { stripEmojis } from '../../utils/text';
 import { apiRequest, resolveImageUrl } from '../../utils/api';
-import SubPageTopBar from '../components/SubPageTopBar';
 import './MyOrdersPage.css';
 
 const getOrderStatusClass = (status) => {
@@ -73,9 +72,7 @@ export default function MyOrdersPage() {
 
   if (!isAuthenticated) {
     return (
-      <>
-        <SubPageTopBar title="My Orders" />
-        <div className="container py-5 my-orders-guest-box">
+      <div className="container py-5 my-orders-guest-box">
         <div className="mullai-card p-4 p-md-5 text-center d-flex flex-column align-items-center gap-3">
           <div className="my-orders-lock-icon d-flex align-items-center justify-content-center">
             <Lock size={28} />
@@ -92,8 +89,7 @@ export default function MyOrdersPage() {
             Login with OTP
           </button>
         </div>
-        </div>
-      </>
+      </div>
     );
   }
 
@@ -109,9 +105,7 @@ export default function MyOrdersPage() {
         : sortedOrders;
 
   return (
-    <>
-      <SubPageTopBar title="My Orders" />
-      <div className="container-xl py-4 d-flex flex-column gap-4">
+    <div className="container-xl py-4 d-flex flex-column gap-4">
       {/* Header */}
       <div className="mullai-card p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div className="d-flex align-items-center gap-3">
@@ -453,7 +447,6 @@ export default function MyOrdersPage() {
           })}
         </div>
       )}
-      </div>
-    </>
+    </div>
   );
 }

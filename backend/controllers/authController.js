@@ -120,10 +120,13 @@ export const updateProfile = async (req, res, next) => {
 
     if (req.body.savedDeliveryDetails && typeof req.body.savedDeliveryDetails === 'object') {
       const details = req.body.savedDeliveryDetails;
+      const doorNumber = String(details.doorNumber || '').trim();
+      const street = String(details.street || '').trim();
       user.savedDeliveryDetails = {
         fullName: String(details.fullName || '').trim(),
-        doorStreet: String(details.doorStreet || '').trim(),
-        area: String(details.area || '').trim(),
+        doorNumber,
+        street,
+        doorStreet: String(details.doorStreet || [doorNumber, street].filter(Boolean).join(', ')).trim(),
         city: String(details.city || '').trim(),
         pincode: String(details.pincode || '').trim(),
         landmark: String(details.landmark || '').trim(),

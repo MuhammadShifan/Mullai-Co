@@ -1,6 +1,17 @@
 import mongoose from 'mongoose';
 import Product from '../models/Product.js';
 
+const escapeRegex = (str) => String(str || '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+const normalizeSearchTags = (val) => {
+  const rawArr = Array.isArray(val) ? val : parseJsonOrArray(val, []);
+  const tags = rawArr
+    .flatMap((item) => String(item || '').split(','))
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  return Array.from(new Set(tags));
+};
+
 const parseJsonOrArray = (val, fallback = []) => {
   if (Array.isArray(val)) return val;
   if (typeof val === 'string' && val.trim()) {
@@ -72,13 +83,29 @@ export const getProducts = async (req, res, next) => {
 
     const keyword = (q || search || '').trim();
     if (keyword) {
-      const regex = new RegExp(keyword, 'i');
-      filter.$or = [
-        { englishName: regex },
-        { tamilName: regex },
-        { brand: regex },
-        { searchTags: regex },
+      const searchFields = [
+        'englishName',
+        'tamilName',
+        'brand',
+        'category',
+        'description',
+        'searchTags',
       ];
+      const fullRegex = new RegExp(escapeRegex(keyword), 'i');
+      const fullMatch = { $or: searchFields.map((field) => ({ [field]: fullRegex })) };
+
+      const words = keyword.split(/\s+/).filter(Boolean);
+      if (words.length > 1) {
+        const wordAndMatch = {
+          $and: words.map((word) => {
+            const wordRegex = new RegExp(escapeRegex(word), 'i');
+            return { $or: searchFields.map((field) => ({ [field]: wordRegex })) };
+          }),
+        };
+        filter.$and = [...(filter.$and || []), { $or: [fullMatch, wordAndMatch] }];
+      } else {
+        filter.$and = [...(filter.$and || []), fullMatch];
+      }
     }
 
     let sortObj = { createdAt: -1 };
@@ -138,7 +165,7 @@ export const createProduct = async (req, res, next) => {
   try {
     const images = resolveOrderedImages(req) || [];
     const variants = parseJsonOrArray(req.body.variants, []);
-    const searchTags = parseJsonOrArray(req.body.searchTags, []);
+    const searchTags = normalizeSearchTags(req.body.searchTags);
 
     const product = await Product.create({
       englishName: req.body.englishName,
@@ -199,7 +226,7 @@ export const updateProduct = async (req, res, next) => {
       product.variants = parseJsonOrArray(req.body.variants, product.variants);
     }
     if (req.body.searchTags !== undefined) {
-      product.searchTags = parseJsonOrArray(req.body.searchTags, product.searchTags);
+      product.searchTags = normalizeSearchTags(req.body.searchTags);
     }
 
     const updated = await product.save();

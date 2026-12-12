@@ -122,9 +122,9 @@ const getInitialPosition = () => {
   if (typeof window === 'undefined') return stored || { x: 24, y: 24 };
   const isMobile = window.innerWidth < 768;
   const fallbackX = window.innerWidth - 76;
-  const fallbackY = window.innerHeight - (isMobile ? 136 : 86);
+  const fallbackY = window.innerHeight - (isMobile ? 146 : 86);
   const base = stored || { x: fallbackX, y: fallbackY };
-  const size = isMobile ? 44 : 56;
+  const size = isMobile ? 54 : 56;
   return clampToViewport(base.x, base.y, size, size);
 };
 
@@ -162,8 +162,8 @@ export default function MullaiAssistant() {
   useEffect(() => {
     const handleResize = () => {
       setPos((prev) => {
-        const w = launcherRef.current?.offsetWidth || (window.innerWidth < 768 ? 44 : 56);
-        const h = launcherRef.current?.offsetHeight || (window.innerWidth < 768 ? 44 : 56);
+        const w = launcherRef.current?.offsetWidth || (window.innerWidth < 768 ? 54 : 56);
+        const h = launcherRef.current?.offsetHeight || (window.innerWidth < 768 ? 54 : 56);
         const clamped = clampToViewport(prev.x, prev.y, w, h);
         try {
           localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(clamped));
@@ -244,12 +244,12 @@ export default function MullaiAssistant() {
   const getDrawerInlineStyle = () => {
     if (!pos || typeof window === 'undefined') return undefined;
     const isDesktop = window.innerWidth >= 768;
-    const targetW = isDesktop ? 350 : Math.min(window.innerWidth - 24, 350);
-    const targetH = isDesktop ? 520 : Math.min(400, Math.round(window.innerHeight * 0.6));
+    const targetW = isDesktop ? 350 : Math.min(window.innerWidth * 0.82, 300);
+    const targetH = isDesktop ? 520 : Math.min(470, Math.round(window.innerHeight * 0.68));
     const drawerW = Math.min(targetW, window.innerWidth - EDGE_MARGIN * 2);
     const drawerH = Math.min(targetH, window.innerHeight - EDGE_MARGIN * 2);
-    const btnW = isDesktop ? 56 : 44;
-    const btnH = isDesktop ? 56 : 44;
+    const btnW = isDesktop ? 56 : 54;
+    const btnH = isDesktop ? 56 : 54;
 
     const rawLeft = pos.x > window.innerWidth / 2 ? pos.x + btnW - drawerW : pos.x;
     const rawTop = pos.y > window.innerHeight / 2 ? pos.y + btnH - drawerH : pos.y;

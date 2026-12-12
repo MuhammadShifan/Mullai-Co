@@ -13,8 +13,9 @@ const savedAddressSchema = new mongoose.Schema(
 const savedDeliveryDetailsSchema = new mongoose.Schema(
   {
     fullName: { type: String, default: '', trim: true },
+    doorNumber: { type: String, default: '', trim: true },
+    street: { type: String, default: '', trim: true },
     doorStreet: { type: String, default: '', trim: true },
-    area: { type: String, default: '', trim: true },
     city: { type: String, default: '', trim: true },
     pincode: { type: String, default: '', trim: true },
     landmark: { type: String, default: '', trim: true },

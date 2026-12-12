@@ -143,10 +143,17 @@ const buildProductPayload = (productData) => {
     wholesalePrice: Number(v.wholesalePrice),
   }));
 
-  const searchTags = String(productData.searchKeywords || '')
-    .split(',')
-    .map((s) => s.trim())
-    .filter(Boolean);
+  const rawTags = Array.isArray(productData.searchTags)
+    ? productData.searchTags
+    : String(productData.searchKeywords || '').split(',');
+  const searchTags = Array.from(
+    new Set(
+      rawTags
+        .flatMap((t) => String(t || '').split(','))
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
 
   const slots = productData.imageSlots || [
     { url: productData.image || '', file: null },

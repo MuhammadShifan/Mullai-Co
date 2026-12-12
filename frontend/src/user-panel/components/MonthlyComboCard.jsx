@@ -49,23 +49,29 @@ export default function MonthlyComboCard({ combo }) {
           <span className="monthly-combo-count">{items.length} Essential Items</span>
         </div>
 
-        <div className="p-3 d-flex flex-column flex-grow-1 justify-content-between gap-3">
+        <div className="p-2 p-sm-3 d-flex flex-column flex-grow-1 justify-content-between gap-2">
           <div>
-            <h3 className="h6 fw-bold text-dark mb-1">{combo.nameEn}</h3>
+            <h3 className="small fw-bold text-dark mb-1 lh-sm">{combo.nameEn}</h3>
             {combo.nameTa && (
-              <div className="small font-tamil text-maroon fw-semibold mb-1">{combo.nameTa}</div>
+              <div className="font-tamil text-maroon fw-semibold mb-1" style={{ fontSize: '0.74rem' }}>
+                {combo.nameTa}
+              </div>
             )}
-            {combo.idealFor && <p className="small text-muted mb-2">{combo.idealFor}</p>}
+            {combo.idealFor && (
+              <p className="text-muted mb-1" style={{ fontSize: '0.73rem' }}>
+                {combo.idealFor}
+              </p>
+            )}
 
             {items.length > 0 && (
-              <div className="small text-muted">
+              <div className="text-muted" style={{ fontSize: '0.72rem', lineHeight: 1.35 }}>
                 Includes:{' '}
                 <span className="text-dark fw-semibold">
                   {items
-                    .slice(0, 3)
+                    .slice(0, 2)
                     .map((i) => `${i.name} (${i.quantityLabel})`)
                     .join(', ')}
-                  {items.length > 3 ? ` +${items.length - 3} more` : ''}
+                  {items.length > 2 ? ` +${items.length - 2} more` : ''}
                 </span>
               </div>
             )}
@@ -73,37 +79,40 @@ export default function MonthlyComboCard({ combo }) {
 
           <div>
             <div className="d-flex align-items-baseline flex-wrap gap-2 mb-2">
-              <span className="h5 fw-bold text-maroon mb-0">₹{comboPrice}</span>
+              <span className="h6 fw-bold text-maroon mb-0">₹{comboPrice}</span>
               {totalMrp > comboPrice && (
-                <span className="small text-muted text-decoration-line-through">₹{totalMrp}</span>
+                <span className="text-muted text-decoration-line-through" style={{ fontSize: '0.75rem' }}>
+                  ₹{totalMrp}
+                </span>
               )}
             </div>
 
-            <div className="d-flex flex-column gap-2">
+            <div className="d-flex flex-column gap-1">
               {items.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setItemsModalOpen(true)}
-                  className="btn btn-outline-secondary btn-sm rounded-3 w-100 d-flex align-items-center justify-content-center gap-1 fw-semibold"
+                  className="btn btn-outline-secondary btn-sm rounded-3 w-100 py-1 d-flex align-items-center justify-content-center gap-1 fw-semibold"
+                  style={{ fontSize: '0.75rem' }}
                 >
-                  <ListChecks size={15} />
+                  <ListChecks size={14} />
                   View All {items.length} Items
                 </button>
               )}
 
               {qtyInCart > 0 ? (
-                <div className="d-flex align-items-center justify-content-between bg-maroon text-white rounded-3 px-3 py-1">
+                <div className="d-flex align-items-center justify-content-between bg-maroon text-white rounded-3 px-2 py-1">
                   <button
                     type="button"
-                    className="btn btn-sm text-white fw-bold px-2"
+                    className="btn btn-sm text-white fw-bold px-2 py-0"
                     onClick={() => updateQuantity(combo.id, weightLabel, -1)}
                   >
                     −
                   </button>
-                  <span className="small fw-bold">{qtyInCart} Combo in Cart</span>
+                  <span className="small fw-bold">{qtyInCart} in Cart</span>
                   <button
                     type="button"
-                    className="btn btn-sm text-white fw-bold px-2"
+                    className="btn btn-sm text-white fw-bold px-2 py-0"
                     onClick={() => updateQuantity(combo.id, weightLabel, 1)}
                   >
                     +
@@ -113,10 +122,11 @@ export default function MonthlyComboCard({ combo }) {
                 <button
                   type="button"
                   onClick={handleAddCombo}
-                  className="btn btn-maroon btn-sm rounded-3 py-2 w-100 d-flex align-items-center justify-content-center gap-2 fw-bold"
+                  className="btn btn-maroon btn-sm rounded-3 py-1 w-100 d-flex align-items-center justify-content-center gap-1 fw-bold"
+                  style={{ fontSize: '0.78rem' }}
                 >
-                  {justAdded ? <Check size={15} /> : <ShoppingCart size={15} />}
-                  {justAdded ? 'Added to Cart!' : 'Add Full Combo to Cart'}
+                  {justAdded ? <Check size={14} /> : <ShoppingCart size={14} />}
+                  {justAdded ? 'Added to Cart!' : 'Add Full Combo'}
                 </button>
               )}
             </div>

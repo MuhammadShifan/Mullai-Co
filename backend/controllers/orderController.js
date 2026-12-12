@@ -68,6 +68,15 @@ const parseMaybeJson = (val, fallback) => {
   return val ?? fallback;
 };
 
+const generateUniqueOrderId = async () => {
+  for (let attempt = 0; attempt < 25; attempt += 1) {
+    const candidate = `ORD${Math.floor(10000 + Math.random() * 90000)}`;
+    const exists = await Order.findOne({ orderId: candidate }).select('_id').lean();
+    if (!exists) return candidate;
+  }
+  return `ORD${Date.now().toString().slice(-6)}`;
+};
+
 export const createOrder = async (req, res, next) => {
   try {
     const customer = parseMaybeJson(req.body.customer, {});
@@ -98,8 +107,7 @@ export const createOrder = async (req, res, next) => {
       ? `/uploads/${req.file.filename}`
       : String(req.body.paymentScreenshot || '').trim();
 
-    const year = new Date().getFullYear();
-    const orderId = `MUL-${year}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const orderId = await generateUniqueOrderId();
     const paymentRefCode = await generateUniquePaymentRefCode();
     const numericPayable = Number(payableAmount) || 0;
 

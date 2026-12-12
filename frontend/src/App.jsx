@@ -95,6 +95,7 @@ export default function App() {
                   <Route element={<UserPanelLayout />}>
                     <Route path="/" element={<HomePage />} />
                     <Route path="/monthly-combos" element={<MonthlyCombosPage />} />
+                    <Route path="/combos" element={<MonthlyCombosPage />} />
                     <Route path="/products" element={<ProductsPage />} />
                     <Route path="/category/:slug" element={<ProductsPage />} />
                     <Route path="/product/:id" element={<ProductDetailPage />} />

@@ -168,19 +168,19 @@ export default function HomePage() {
 
       {/* Trust Strip */}
       <section className="container-xl">
-        <div className="row row-cols-1 row-cols-md-3 g-3">
+        <div className="row row-cols-3 g-2 g-md-3">
           {[
-            { icon: BadgePercent, title: 'Wholesale Rates', sub: 'Save 15%–30% on every item' },
-            { icon: Store, title: 'Store Pickup Ready', sub: 'Kollupettai Street, Keelavasal' },
+            { icon: BadgePercent, title: 'Wholesale Rates', sub: 'Save 15%–30% daily' },
+            { icon: Store, title: 'Store Pickup Ready', sub: 'Kollupettai St, Keelavasal' },
             { icon: ShieldCheck, title: 'Fresh Delta Stock', sub: 'Cleaned & packed daily' },
           ].map((item) => (
             <div key={item.title} className="col">
-              <div className="mullai-card p-3 d-flex align-items-center gap-3 h-100">
+              <div className="mullai-card trust-feature-card p-2 p-md-3 d-flex flex-column flex-md-row align-items-center text-center text-md-start gap-2 gap-md-3 h-100">
                 <div className="trust-icon-box d-flex align-items-center justify-content-center flex-shrink-0">
-                  <item.icon size={20} />
+                  <item.icon size={18} />
                 </div>
-                <div>
-                  <h3 className="small fw-bold text-dark mb-0">{item.title}</h3>
+                <div className="min-w-0">
+                  <h3 className="fw-bold text-dark mb-0 trust-title">{item.title}</h3>
                   <p className="mb-0 text-muted trust-sub">{item.sub}</p>
                 </div>
               </div>

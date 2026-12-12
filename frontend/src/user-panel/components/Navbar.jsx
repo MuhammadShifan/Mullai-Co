@@ -13,6 +13,8 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { useStore } from '../../context/StoreContext';
 import { apiRequest } from '../../utils/api';
+import { getUserInitials } from '../../utils/text';
+import { matchesProductSearch } from '../../utils/searchMatch';
 import './Navbar.css';
 
 const FALLBACK_TICKER_ITEMS = [
@@ -22,10 +24,13 @@ const FALLBACK_TICKER_ITEMS = [
   'Wholesale Price in Retail Products',
 ];
 
-export default function Navbar() {
+export default function Navbar({ hideSearch: hideSearchProp = false }) {
   const { products } = useStore();
   const { itemCount, subtotal, setIsCartOpen } = useCart();
-  const { isAuthenticated, setIsLoginModalOpen } = useAuth();
+  const { user, isAuthenticated, setIsLoginModalOpen } = useAuth();
+  const profileInitials = getUserInitials(
+    user?.savedDeliveryDetails?.fullName || user?.name
+  );
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
   const [tickerOrders, setTickerOrders] = useState([]);
@@ -35,12 +40,18 @@ export default function Navbar() {
   const location = useLocation();
   const isHomePage = location.pathname === '/';
   const pathname = location.pathname;
+  const isNoSearchPage =
+    pathname === '/my-orders' || pathname === '/cart' || pathname === '/profile';
+  const hideSearch = hideSearchProp || isNoSearchPage;
   const showMainHeader =
     pathname === '/' ||
     pathname === '/shop' ||
     pathname === '/products' ||
     pathname === '/combos' ||
     pathname === '/monthly-combos' ||
+    pathname === '/my-orders' ||
+    pathname === '/cart' ||
+    pathname === '/profile' ||
     pathname.startsWith('/category/') ||
     pathname.startsWith('/product/') ||
     pathname.startsWith('/products/');
@@ -107,10 +118,7 @@ export default function Navbar() {
   const searchResults = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return [];
-    return products.filter((p) => {
-      const haystack = `${p.nameEn} ${p.nameTa} ${p.searchKeywords || ''} ${p.brand}`.toLowerCase();
-      return haystack.includes(q);
-    }).slice(0, 6);
+    return products.filter((p) => matchesProductSearch(p, q)).slice(0, 6);
   }, [query, products]);
 
   const handleSearchSubmit = (e) => {
@@ -173,92 +181,94 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Search Bar */}
-          <div className="position-relative flex-grow-1 mullai-search-wrap order-3 order-md-2">
-            <form onSubmit={handleSearchSubmit} className="position-relative">
-              <Search size={16} className="mullai-search-icon" />
-              <input
-                type="text"
-                value={query}
-                onFocus={() => setSearchFocused(true)}
-                onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder='Search "arisi", "paruppu", "oil"...'
-                className="form-control mullai-search-input"
-              />
-              {query && (
-                <button
-                  type="button"
-                  onClick={() => setQuery('')}
-                  className="btn btn-link p-0 mullai-search-clear"
-                  aria-label="Clear search"
-                >
-                  <X size={16} />
-                </button>
-              )}
-            </form>
-
-            {searchFocused && query.trim().length > 0 && (
-              <div className="mullai-search-dropdown shadow-lg">
-                {searchResults.length > 0 ? (
-                  <div>
-                    <div className="px-3 py-2 text-uppercase fw-semibold mullai-dropdown-header">
-                      Matching Products
-                    </div>
-                    {searchResults.map((item) => (
-                      <Link
-                        key={item.id}
-                        to={`/product/${item.id}`}
-                        onClick={() => {
-                          setQuery('');
-                          setSearchFocused(false);
-                        }}
-                        className="d-flex align-items-center justify-content-between px-3 py-2 text-decoration-none mullai-dropdown-item"
-                      >
-                        <div className="d-flex align-items-center gap-2 min-w-0">
-                          <img
-                            src={item.image}
-                            alt={item.nameEn}
-                            loading="lazy"
-                            decoding="async"
-                            className="mullai-dropdown-thumb"
-                          />
-                          <div className="min-w-0">
-                            <p className="mb-0 small fw-semibold text-dark text-truncate">
-                              {item.nameEn}
-                            </p>
-                            <p className="mb-0 font-tamil text-muted text-truncate mullai-dropdown-ta">
-                              {item.nameTa}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="text-end ms-2 flex-shrink-0">
-                          <span className="small fw-bold text-maroon d-block">
-                            ₹{item.variants[0].wholesalePrice}
-                          </span>
-                          <span className="mullai-dropdown-weight text-muted">
-                            {item.variants[0].weight}
-                          </span>
-                        </div>
-                      </Link>
-                    ))}
-                    <button
-                      type="button"
-                      onMouseDown={handleSearchSubmit}
-                      className="btn w-100 py-2 small fw-bold text-maroon bg-gold-light border-0 rounded-0"
-                    >
-                      View all results for &quot;{query}&quot; →
-                    </button>
-                  </div>
-                ) : (
-                  <div className="p-3 text-center small text-muted">
-                    No products matched &quot;{query}&quot;. Try <strong>arisi</strong>,{' '}
-                    <strong>paruppu</strong>, or <strong>oil</strong>.
-                  </div>
+          {/* Search Bar (hidden on My Orders, Cart, and Profile pages) */}
+          {!hideSearch && (
+            <div className="position-relative flex-grow-1 mullai-search-wrap order-3 order-md-2">
+              <form onSubmit={handleSearchSubmit} className="position-relative">
+                <Search size={16} className="mullai-search-icon" />
+                <input
+                  type="text"
+                  value={query}
+                  onFocus={() => setSearchFocused(true)}
+                  onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder='Search "arisi", "paruppu", "oil"...'
+                  className="form-control mullai-search-input"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    onClick={() => setQuery('')}
+                    className="btn btn-link p-0 mullai-search-clear"
+                    aria-label="Clear search"
+                  >
+                    <X size={16} />
+                  </button>
                 )}
-              </div>
-            )}
-          </div>
+              </form>
+
+              {searchFocused && query.trim().length > 0 && (
+                <div className="mullai-search-dropdown shadow-lg">
+                  {searchResults.length > 0 ? (
+                    <div>
+                      <div className="px-3 py-2 text-uppercase fw-semibold mullai-dropdown-header">
+                        Matching Products
+                      </div>
+                      {searchResults.map((item) => (
+                        <Link
+                          key={item.id}
+                          to={`/product/${item.id}`}
+                          onClick={() => {
+                            setQuery('');
+                            setSearchFocused(false);
+                          }}
+                          className="d-flex align-items-center justify-content-between px-3 py-2 text-decoration-none mullai-dropdown-item"
+                        >
+                          <div className="d-flex align-items-center gap-2 min-w-0">
+                            <img
+                              src={item.image}
+                              alt={item.nameEn}
+                              loading="lazy"
+                              decoding="async"
+                              className="mullai-dropdown-thumb"
+                            />
+                            <div className="min-w-0">
+                              <p className="mb-0 small fw-semibold text-dark text-truncate">
+                                {item.nameEn}
+                              </p>
+                              <p className="mb-0 font-tamil text-muted text-truncate mullai-dropdown-ta">
+                                {item.nameTa}
+                              </p>
+                            </div>
+                          </div>
+                          <div className="text-end ms-2 flex-shrink-0">
+                            <span className="small fw-bold text-maroon d-block">
+                              ₹{item.variants[0].wholesalePrice}
+                            </span>
+                            <span className="mullai-dropdown-weight text-muted">
+                              {item.variants[0].weight}
+                            </span>
+                          </div>
+                        </Link>
+                      ))}
+                      <button
+                        type="button"
+                        onMouseDown={handleSearchSubmit}
+                        className="btn w-100 py-2 small fw-bold text-maroon bg-gold-light border-0 rounded-0"
+                      >
+                        View all results for &quot;{query}&quot; →
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="p-3 text-center small text-muted">
+                      No products matched &quot;{query}&quot;. Try <strong>arisi</strong>,{' '}
+                      <strong>paruppu</strong>, or <strong>oil</strong>.
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
 
           {/* Right Actions (Desktop only — Mobile uses Bottom Navbar) */}
           <div className="d-none d-md-flex align-items-center gap-2 flex-shrink-0 order-2 order-md-3">
@@ -304,7 +314,13 @@ export default function Navbar() {
                 aria-label="My Profile"
                 className="mullai-icon-profile-btn text-decoration-none flex-shrink-0"
               >
-                <User size={18} />
+                {profileInitials ? (
+                  <span className="fw-bold text-gold" style={{ fontSize: '0.84rem' }}>
+                    {profileInitials}
+                  </span>
+                ) : (
+                  <User size={18} />
+                )}
               </Link>
             ) : (
               <button

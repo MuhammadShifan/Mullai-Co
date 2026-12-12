@@ -12,14 +12,21 @@
 
 .monthly-combo-media {
   position: relative;
-  height: 196px;
-  padding: 10px;
+  height: 118px;
+  padding: 6px;
   background: #fdf9f3;
   border-bottom: 1px solid #f2ece7;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (min-width: 768px) {
+  .monthly-combo-media {
+    height: 140px;
+    padding: 8px;
+  }
 }
 
 .monthly-combo-media img {

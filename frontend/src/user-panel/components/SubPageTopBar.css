@@ -1,0 +1,115 @@
+.subpage-topbar {
+  z-index: 1040;
+  border-bottom: 2px solid #facc15;
+}
+
+.subpage-mobile-bar {
+  height: 56px;
+}
+
+.subpage-mobile-back-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease;
+}
+
+.subpage-mobile-back-btn:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+  color: #facc15;
+}
+
+.subpage-mobile-title {
+  font-size: 1rem;
+  letter-spacing: 0.01em;
+}
+
+.subpage-mobile-logo {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 2px solid #facc15;
+}
+
+.subpage-desktop-bar {
+  height: 72px;
+}
+
+.subpage-desktop-logo {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  object-fit: cover;
+  background-color: #ffffff;
+  padding: 2px;
+  border: 2px solid #facc15;
+}
+
+.subpage-nav-btn {
+  width: 118px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.subpage-nav-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
+  color: #facc15;
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.subpage-nav-btn.is-active {
+  background-color: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+  border-color: #facc15;
+  font-weight: 700;
+}
+
+.subpage-profile-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(250, 204, 21, 0.6);
+  color: #facc15;
+  font-size: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.subpage-profile-avatar:hover,
+.subpage-profile-avatar.is-active {
+  background-color: rgba(250, 204, 21, 0.22);
+  border-color: #facc15;
+  color: #ffffff;
+}
+
+.subpage-login-btn {
+  height: 38px;
+  border-radius: 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+

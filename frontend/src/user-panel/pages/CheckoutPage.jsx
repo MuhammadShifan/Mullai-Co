@@ -51,7 +51,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (!isAuthenticated || !user) return;
     let saved = user.savedDeliveryDetails || {};
-    if (!saved.fullName && !saved.doorStreet && !saved.area) {
+    if (!saved.fullName && !saved.doorNumber && !saved.street && !saved.doorStreet) {
       try {
         const localSaved = JSON.parse(localStorage.getItem('mullai_saved_delivery') || '{}');
         if (localSaved && typeof localSaved === 'object') {
@@ -67,14 +67,18 @@ export default function CheckoutPage() {
       (user.name && !user.name.startsWith('Customer (') ? user.name : '') ||
       addresses[0]?.name ||
       '';
-    const fallbackAreaCity = [saved.area, saved.city].filter(Boolean).join(', ');
-    const fallbackStreet =
-      fallbackAreaCity ||
-      (addresses[0] ? [addresses[0].street, addresses[0].area].filter(Boolean).join(', ') : '');
+    const fallbackDoor = saved.doorNumber || addresses[0]?.doorNumber || '';
+    const fallbackStreetParts = [
+      saved.street || (!saved.doorNumber ? saved.doorStreet : ''),
+      saved.city,
+    ]
+      .filter(Boolean)
+      .join(', ');
+    const fallbackStreet = fallbackStreetParts || addresses[0]?.street || '';
 
     setCustomerName((prev) => prev || fallbackName);
     setPhone((prev) => prev || user.phone || addresses[0]?.phone || '');
-    setDoorNumber((prev) => prev || saved.doorStreet || addresses[0]?.doorNumber || '');
+    setDoorNumber((prev) => prev || fallbackDoor);
     setStreetArea((prev) => prev || fallbackStreet);
     setLandmark((prev) => prev || saved.landmark || addresses[0]?.landmark || '');
     if (saved.pincode) {
@@ -327,13 +331,13 @@ export default function CheckoutPage() {
                       />
                     </div>
                     <div className="col-12 col-sm-6">
-                      <label className="form-label small fw-bold mb-1">Street / Area *</label>
+                      <label className="form-label small fw-bold mb-1">Street Name *</label>
                       <input
                         type="text"
                         required
                         value={streetArea}
                         onChange={(e) => setStreetArea(e.target.value)}
-                        placeholder="Enter street & locality"
+                        placeholder="Enter street name"
                         className="form-control rounded-3"
                         style={{ height: 44 }}
                       />

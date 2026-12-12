@@ -1,39 +1,57 @@
 .mobile-bottom-nav {
-  height: 64px;
+  height: 62px;
   z-index: 1040;
   box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.06);
 }
 
+.mobile-bottom-nav-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-items: center;
+  padding: 0 4px;
+}
+
 .mobile-nav-item {
-  font-size: 0.68rem;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
   font-weight: 600;
   color: var(--ink-muted);
-  gap: 2px;
+  border: 0;
+  border-radius: 0;
   -webkit-tap-highlight-color: transparent;
 }
 
+.mobile-nav-item span {
+  white-space: nowrap;
+  margin-top: 2px;
+  line-height: 1.1;
+}
+
 .mobile-nav-item.is-active {
-  color: var(--brand-maroon);
+  color: #7a1c1c;
 }
 
-.mobile-nav-upload {
-  color: var(--brand-green);
-}
-
-.mobile-upload-circle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background-color: var(--brand-green-light);
-  color: var(--brand-green);
-  margin-top: -4px;
+.mobile-nav-item.is-active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 3px;
+  background: linear-gradient(90deg, #7a1c1c 0%, #facc15 100%);
+  border-bottom-left-radius: 3px;
+  border-bottom-right-radius: 3px;
 }
 
 .mobile-cart-badge {
   position: absolute;
   top: -6px;
   right: -10px;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
   padding: 2px 5px;
 }
-
