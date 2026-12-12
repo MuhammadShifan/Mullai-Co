@@ -5,6 +5,7 @@ import { useCart } from '../../context/CartContext';
 import { useAuth } from '../../context/AuthContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from '../components/PriceBreakdown';
+import SubPageTopBar from '../components/SubPageTopBar';
 import './CartPage.css';
 
 export default function CartPage() {
@@ -23,7 +24,9 @@ export default function CartPage() {
 
   if (cartItems.length === 0) {
     return (
-      <div className="container py-5 text-center">
+      <>
+        <SubPageTopBar title="Your Cart" />
+        <div className="container py-5 text-center">
         <div className="cart-page-empty-icon mx-auto mb-3 d-flex align-items-center justify-content-center">
           <ShoppingBag size={36} />
         </div>
@@ -37,12 +40,15 @@ export default function CartPage() {
         >
           Start Shopping <ArrowRight size={16} />
         </Link>
-      </div>
+        </div>
+      </>
     );
   }
 
   return (
-    <div className="container-xl py-4">
+    <>
+      <SubPageTopBar title="Your Cart" />
+      <div className="container-xl py-4">
       <h1 className="h4 fw-bold text-maroon mb-4">Shopping Cart</h1>
 
       <div className="row g-4 align-items-start">
@@ -150,6 +156,7 @@ export default function CartPage() {
           </div>
         </aside>
       </div>
-    </div>
+      </div>
+    </>
   );
 }

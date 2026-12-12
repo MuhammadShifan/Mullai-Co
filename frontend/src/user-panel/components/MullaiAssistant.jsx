@@ -10,7 +10,7 @@ const TIMESTAMPS_KEY = 'mullai_msg_timestamps';
 const COOLDOWN_UNTIL_KEY = 'mullai_cooldown_until';
 const POS_STORAGE_KEY = 'mullai_ai_pos';
 const EDGE_MARGIN = 12;
-const DRAG_THRESHOLD_PX = 6;
+const DRAG_THRESHOLD_PX = 5;
 const MAX_MESSAGES_PER_WINDOW = 4;
 const COOLDOWN_WINDOW_MS = 2 * 60 * 1000;
 
@@ -117,6 +117,17 @@ const INITIAL_MESSAGE = {
   products: [],
 };
 
+const getInitialPosition = () => {
+  const stored = readStoredPosition();
+  if (typeof window === 'undefined') return stored || { x: 24, y: 24 };
+  const isMobile = window.innerWidth < 768;
+  const fallbackX = window.innerWidth - 76;
+  const fallbackY = window.innerHeight - (isMobile ? 136 : 86);
+  const base = stored || { x: fallbackX, y: fallbackY };
+  const size = isMobile ? 44 : 56;
+  return clampToViewport(base.x, base.y, size, size);
+};
+
 export default function MullaiAssistant() {
   const { addToCart, itemCount, isCartOpen } = useCart();
   const [isOpen, setIsOpen] = useState(false);
@@ -130,13 +141,19 @@ export default function MullaiAssistant() {
     const until = readStoredCooldownUntil();
     return until > Date.now() ? Math.ceil((until - Date.now()) / 1000) : 0;
   });
-  const [pos, setPos] = useState(() => readStoredPosition());
+  const [pos, setPos] = useState(() => getInitialPosition());
   const [isDragging, setIsDragging] = useState(false);
 
   const bodyRef = useRef(null);
   const launcherRef = useRef(null);
-  const dragStateRef = useRef({ active: false, startX: 0, startY: 0, originX: 0, originY: 0, moved: false });
-  const suppressClickRef = useRef(false);
+  const dragStateRef = useRef({
+    active: false,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+    hasDragged: false,
+  });
 
   const isCooldown = cooldownUntil > Date.now() && remainingSeconds > 0;
   const hasStickyCart = itemCount > 0 && !isCartOpen;
@@ -145,9 +162,8 @@ export default function MullaiAssistant() {
   useEffect(() => {
     const handleResize = () => {
       setPos((prev) => {
-        if (!prev) return prev;
-        const w = launcherRef.current?.offsetWidth || 164;
-        const h = launcherRef.current?.offsetHeight || 56;
+        const w = launcherRef.current?.offsetWidth || (window.innerWidth < 768 ? 44 : 56);
+        const h = launcherRef.current?.offsetHeight || (window.innerWidth < 768 ? 44 : 56);
         const clamped = clampToViewport(prev.x, prev.y, w, h);
         try {
           localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(clamped));
@@ -161,82 +177,68 @@ export default function MullaiAssistant() {
     return () => window.removeEventListener('resize', handleResize);
   }, []);
 
-  useEffect(() => {
-    const handlePointerMove = (e) => {
-      const ds = dragStateRef.current;
-      if (!ds.active) return;
-
-      const dx = e.clientX - ds.startX;
-      const dy = e.clientY - ds.startY;
-      if (!ds.moved && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
-        ds.moved = true;
-        setIsDragging(true);
-      }
-
-      if (ds.moved) {
-        const w = launcherRef.current?.offsetWidth || 164;
-        const h = launcherRef.current?.offsetHeight || 56;
-        const clamped = clampToViewport(ds.originX + dx, ds.originY + dy, w, h);
-        setPos(clamped);
-      }
-    };
-
-    const handlePointerUp = () => {
-      const ds = dragStateRef.current;
-      if (!ds.active) return;
-      ds.active = false;
-      setIsDragging(false);
-
-      if (ds.moved) {
-        suppressClickRef.current = true;
-        setPos((current) => {
-          if (current) {
-            try {
-              localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(current));
-            } catch {
-              // ignore storage errors
-            }
-          }
-          return current;
-        });
-        window.setTimeout(() => {
-          suppressClickRef.current = false;
-        }, 60);
-      }
-    };
-
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
-    window.addEventListener('pointercancel', handlePointerUp);
-    return () => {
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
-      window.removeEventListener('pointercancel', handlePointerUp);
-    };
-  }, []);
-
   const handleLauncherPointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
-    const rect = launcherRef.current?.getBoundingClientRect();
-    const originX = pos ? pos.x : rect ? rect.left : window.innerWidth - 180;
-    const originY = pos ? pos.y : rect ? rect.top : window.innerHeight - 140;
-
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if unsupported
+    }
     dragStateRef.current = {
       active: true,
       startX: e.clientX,
       startY: e.clientY,
-      originX,
-      originY,
-      moved: false,
+      originX: pos.x,
+      originY: pos.y,
+      hasDragged: false,
     };
   };
 
-  const handleLauncherClick = () => {
-    if (suppressClickRef.current || dragStateRef.current.moved) {
-      suppressClickRef.current = false;
-      return;
+  const handleLauncherPointerMove = (e) => {
+    const ds = dragStateRef.current;
+    if (!ds.active) return;
+
+    const dx = e.clientX - ds.startX;
+    const dy = e.clientY - ds.startY;
+    if (!ds.hasDragged && Math.hypot(dx, dy) > DRAG_THRESHOLD_PX) {
+      ds.hasDragged = true;
+      setIsDragging(true);
     }
-    setIsOpen(true);
+
+    if (ds.hasDragged) {
+      const w = launcherRef.current?.offsetWidth || 56;
+      const h = launcherRef.current?.offsetHeight || 56;
+      const clamped = clampToViewport(ds.originX + dx, ds.originY + dy, w, h);
+      setPos(clamped);
+    }
+  };
+
+  const handleLauncherPointerUp = (e) => {
+    const ds = dragStateRef.current;
+    if (!ds.active) return;
+    ds.active = false;
+    setIsDragging(false);
+
+    try {
+      if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      }
+    } catch {
+      // ignore
+    }
+
+    if (ds.hasDragged) {
+      setPos((current) => {
+        try {
+          localStorage.setItem(POS_STORAGE_KEY, JSON.stringify(current));
+        } catch {
+          // ignore storage errors
+        }
+        return current;
+      });
+    } else {
+      setIsOpen(true);
+    }
   };
 
   const getDrawerInlineStyle = () => {
@@ -408,22 +410,30 @@ export default function MullaiAssistant() {
         <button
           ref={launcherRef}
           type="button"
-          className={`mullai-launcher ${hasStickyCart ? 'has-sticky-cart' : ''} ${
-            isDragging ? 'is-dragging' : ''
-          }`}
-          style={
-            pos
-              ? { left: `${pos.x}px`, top: `${pos.y}px`, right: 'auto', bottom: 'auto' }
-              : undefined
-          }
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          className={`mullai-launcher ${isDragging ? 'is-dragging' : ''}`}
+          style={{
+            position: 'fixed',
+            left: `${pos.x}px`,
+            top: `${pos.y}px`,
+            zIndex: 1035,
+          }}
           onPointerDown={handleLauncherPointerDown}
-          onClick={handleLauncherClick}
+          onPointerMove={handleLauncherPointerMove}
+          onPointerUp={handleLauncherPointerUp}
+          onPointerCancel={handleLauncherPointerUp}
           aria-label="Ask Mullai shopping assistant (drag to move)"
         >
-          <span className="mullai-launcher-icon w-100 h-100 border-0">
-            <img src="/aiLogo.png" alt="Mullai AI" className="mullai-mascot-img" />
+          <span className="mullai-launcher-icon w-100 h-100 border-0 pe-none user-select-none">
+            <img
+              src="/aiLogo.png"
+              alt="Mullai AI"
+              draggable={false}
+              className="mullai-mascot-img pe-none user-select-none"
+            />
           </span>
-          <span className="mullai-launcher-pill">Ask Mullai</span>
+          <span className="mullai-launcher-pill pe-none user-select-none">Ask Mullai</span>
         </button>
       )}
 

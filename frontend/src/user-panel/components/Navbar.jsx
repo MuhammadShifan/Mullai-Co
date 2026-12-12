@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
   Clock,
-  LogOut,
   MapPin,
   Search,
   ShoppingCart,
@@ -18,7 +17,7 @@ import './Navbar.css';
 
 const FALLBACK_TICKER_ITEMS = [
   'Fresh Thanjavur Wholesale Groceries',
-  'Free Delivery above ₹500 across Thanjavur',
+  'Same-Day Thanjavur Delivery & Free Store Pickup',
   'Kollupettai Street, Keelavasal • Open 9:00 AM – 9:30 PM',
   'Wholesale Price in Retail Products',
 ];
@@ -26,16 +25,25 @@ const FALLBACK_TICKER_ITEMS = [
 export default function Navbar() {
   const { products } = useStore();
   const { itemCount, subtotal, setIsCartOpen } = useCart();
-  const { isAuthenticated, setIsLoginModalOpen, logout } = useAuth();
+  const { isAuthenticated, setIsLoginModalOpen } = useAuth();
   const [query, setQuery] = useState('');
   const [searchFocused, setSearchFocused] = useState(false);
-  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
   const [tickerOrders, setTickerOrders] = useState([]);
   const [marqueeDuration, setMarqueeDuration] = useState(20);
   const trackRef = useRef(null);
   const navigate = useNavigate();
   const location = useLocation();
   const isHomePage = location.pathname === '/';
+  const pathname = location.pathname;
+  const showMainHeader =
+    pathname === '/' ||
+    pathname === '/shop' ||
+    pathname === '/products' ||
+    pathname === '/combos' ||
+    pathname === '/monthly-combos' ||
+    pathname.startsWith('/category/') ||
+    pathname.startsWith('/product/') ||
+    pathname.startsWith('/products/');
 
   useEffect(() => {
     let active = true;
@@ -112,6 +120,10 @@ export default function Navbar() {
       navigate(`/products?q=${encodeURIComponent(query.trim())}`);
     }
   };
+
+  if (!showMainHeader) {
+    return null;
+  }
 
   return (
     <header className="sticky-top shadow-sm mullai-header">
@@ -249,11 +261,11 @@ export default function Navbar() {
           </div>
 
           {/* Right Actions (Desktop only — Mobile uses Bottom Navbar) */}
-          <div className="d-none d-md-flex align-items-center gap-3 flex-shrink-0 order-2 order-md-3">
-            <nav className="d-flex align-items-center gap-3" aria-label="Primary navigation">
+          <div className="d-none d-md-flex align-items-center gap-2 flex-shrink-0 order-2 order-md-3">
+            <nav className="d-flex align-items-center gap-2" aria-label="Primary navigation">
               <Link
                 to="/"
-                className={`mullai-top-nav-link text-decoration-none text-nowrap ${
+                className={`mullai-nav-uniform-btn text-decoration-none ${
                   isRouteActive('/') ? 'is-active' : ''
                 }`}
               >
@@ -261,15 +273,23 @@ export default function Navbar() {
               </Link>
               <Link
                 to="/products"
-                className={`mullai-top-nav-link text-decoration-none text-nowrap ${
+                className={`mullai-nav-uniform-btn text-decoration-none ${
                   isRouteActive('/products') ? 'is-active' : ''
                 }`}
               >
                 Products
               </Link>
               <Link
+                to="/monthly-combos"
+                className={`mullai-nav-uniform-btn text-decoration-none ${
+                  isRouteActive('/monthly-combos') ? 'is-active' : ''
+                }`}
+              >
+                Monthly Combos
+              </Link>
+              <Link
                 to="/my-orders"
-                className={`mullai-top-nav-link text-decoration-none text-nowrap ${
+                className={`mullai-nav-uniform-btn text-decoration-none ${
                   isRouteActive('/my-orders') ? 'is-active' : ''
                 }`}
               >
@@ -278,26 +298,14 @@ export default function Navbar() {
             </nav>
 
             {isAuthenticated ? (
-              <div className="d-flex align-items-center gap-2">
-                <Link
-                  to="/profile"
-                  title="My Profile"
-                  aria-label="My Profile"
-                  className="mullai-icon-profile-btn text-decoration-none"
-                >
-                  <User size={18} />
-                </Link>
-                <button
-                  type="button"
-                  onClick={() => setShowLogoutConfirm(true)}
-                  className="btn d-inline-flex align-items-center justify-content-center text-nowrap flex-shrink-0 mullai-nav-action-btn mullai-nav-ghost-btn"
-                  title="Logout"
-                  aria-label="Logout"
-                >
-                  <LogOut size={15} className="text-gold flex-shrink-0" />
-                  <span>Logout</span>
-                </button>
-              </div>
+              <Link
+                to="/profile"
+                title="My Profile"
+                aria-label="My Profile"
+                className="mullai-icon-profile-btn text-decoration-none flex-shrink-0"
+              >
+                <User size={18} />
+              </Link>
             ) : (
               <button
                 type="button"
@@ -345,49 +353,6 @@ export default function Navbar() {
                 <span>{msg}</span>
               </span>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* Desktop Logout Confirmation Modal */}
-      {showLogoutConfirm && (
-        <div
-          className="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-          style={{ backgroundColor: 'rgba(0, 0, 0, 0.55)', zIndex: 1090 }}
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowLogoutConfirm(false)}
-        >
-          <div
-            className="bg-white rounded-4 shadow-lg p-4 w-100"
-            style={{ maxWidth: 380, borderTop: '4px solid #7A1C1C' }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="d-flex align-items-center gap-2 text-maroon fw-bold mb-2">
-              <LogOut size={19} />
-              <span>Confirm Logout</span>
-            </div>
-            <p className="small text-dark mb-4">Are you sure you want to logout?</p>
-            <div className="d-flex justify-content-end gap-2">
-              <button
-                type="button"
-                onClick={() => setShowLogoutConfirm(false)}
-                className="btn btn-light border btn-sm rounded-3 px-3 py-2 fw-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setShowLogoutConfirm(false);
-                  logout();
-                  navigate('/');
-                }}
-                className="btn btn-maroon btn-sm rounded-3 px-3 py-2 fw-bold text-gold"
-              >
-                Yes, Logout
-              </button>
-            </div>
           </div>
         </div>
       )}

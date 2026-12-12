@@ -25,10 +25,10 @@ export default function CartDrawer() {
   useEffect(() => {
     if (!isCartOpen) return undefined;
     const measureHeader = () => {
-      const headerEl = document.querySelector('.mullai-header');
-      if (headerEl) {
-        setHeaderHeight(Math.round(headerEl.getBoundingClientRect().height));
-      }
+      const headerEl =
+        document.querySelector('.mullai-header') ||
+        document.querySelector('.subpage-topbar');
+      setHeaderHeight(headerEl ? Math.round(headerEl.getBoundingClientRect().height) : 0);
     };
     measureHeader();
     window.addEventListener('resize', measureHeader);

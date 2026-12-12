@@ -1,7 +1,5 @@
 .mullai-launcher {
   position: fixed;
-  right: 14px;
-  bottom: 80px;
   z-index: 1035;
   width: 44px;
   height: 44px;
@@ -17,9 +15,14 @@
   cursor: grab;
   touch-action: none;
   user-select: none;
-  transition: box-shadow 0.2s ease, bottom 0.22s ease;
+  transition: box-shadow 0.2s ease;
   -webkit-tap-highlight-color: transparent;
   overflow: visible;
+}
+
+.mullai-launcher:active,
+.mullai-launcher.is-dragging {
+  cursor: grabbing;
 }
 
 .mullai-launcher-pill {
@@ -93,8 +96,6 @@
   .mullai-launcher.has-sticky-cart {
     width: 56px;
     height: 56px;
-    right: 24px;
-    bottom: 24px;
     padding: 0;
   }
 }

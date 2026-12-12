@@ -3,12 +3,10 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
   Check,
-  MapPin,
   Minus,
   Plus,
   ShieldCheck,
   ShoppingCart,
-  Truck,
   Zap,
 } from 'lucide-react';
 import { STORE_INFO } from '../../data/storeConfig';
@@ -202,27 +200,6 @@ export default function ProductDetailPage() {
               </div>
 
               <p className="small text-muted mb-0 product-detail-desc">{product.description}</p>
-
-              <div className="row g-2 small">
-                <div className="col-12 col-sm-6">
-                  <div className="p-2 rounded-3 bg-light border d-flex align-items-center gap-2">
-                    <MapPin size={16} className="text-maroon flex-shrink-0" />
-                    <span>
-                      Origin: <strong>{product.origin}</strong>
-                    </span>
-                  </div>
-                </div>
-                <div className="col-12 col-sm-6">
-                  <div className="p-2 rounded-3 bg-light border d-flex align-items-center gap-2">
-                    <Truck size={16} className="text-leaf-green flex-shrink-0" />
-                    <span>
-                      <strong>
-                        {product.deliveryInfo || 'Same-day Thanjavur Delivery or Free Store Pickup'}
-                      </strong>
-                    </span>
-                  </div>
-                </div>
-              </div>
 
               <div className="d-flex flex-wrap align-items-center gap-2 gap-sm-3 pt-2">
                 <div className="btn-group product-qty-group" role="group">

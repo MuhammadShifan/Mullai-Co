@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Lock, LogOut, MapPin, Package, Save, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import SubPageTopBar from '../components/SubPageTopBar';
 
 export default function ProfilePage() {
   const navigate = useNavigate();
@@ -34,7 +35,9 @@ export default function ProfilePage() {
 
   if (!isAuthenticated) {
     return (
-      <div className="container py-5" style={{ maxWidth: 520 }}>
+      <>
+        <SubPageTopBar title="My Profile" />
+        <div className="container py-5" style={{ maxWidth: 520 }}>
         <div className="mullai-card p-4 p-md-5 text-center d-flex flex-column align-items-center gap-3">
           <div className="rounded-circle bg-maroon-light text-maroon p-3">
             <Lock size={28} />
@@ -51,7 +54,8 @@ export default function ProfilePage() {
             Login with OTP
           </button>
         </div>
-      </div>
+        </div>
+      </>
     );
   }
 
@@ -82,7 +86,9 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="container-xl py-4 d-flex flex-column gap-4" style={{ maxWidth: 820 }}>
+    <>
+      <SubPageTopBar title="My Profile" />
+      <div className="container-xl py-4 d-flex flex-column gap-4" style={{ maxWidth: 820 }}>
       {/* Profile Header */}
       <div
         className="mullai-card p-4 d-flex flex-wrap align-items-center justify-content-between gap-3"
@@ -272,7 +278,8 @@ export default function ProfilePage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </>
   );
 }
 

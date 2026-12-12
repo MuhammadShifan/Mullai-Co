@@ -64,8 +64,14 @@
 
 @media (min-width: 768px) {
   .mullai-search-wrap {
-    max-width: 440px;
-    margin: 0 0.75rem;
+    max-width: 280px;
+    margin: 0 0.25rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .mullai-search-wrap {
+    max-width: 340px;
   }
 }
 
@@ -220,19 +226,33 @@
   background-color: rgba(255, 255, 255, 0.15);
 }
 
-.mullai-top-nav-link {
-  font-size: 0.88rem;
+.mullai-nav-uniform-btn {
+  width: 118px;
+  height: 38px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  font-size: 0.76rem;
   font-weight: 600;
-  color: rgba(255, 255, 255, 0.88);
-  padding: 6px 2px;
-  border-bottom: 2px solid transparent;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.9);
+  background-color: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 }
 
-.mullai-top-nav-link:hover,
-.mullai-top-nav-link.is-active {
+.mullai-nav-uniform-btn:hover {
+  background-color: rgba(255, 255, 255, 0.18);
   color: var(--brand-gold);
-  border-bottom-color: var(--brand-gold);
+  border-color: rgba(250, 204, 21, 0.45);
+}
+
+.mullai-nav-uniform-btn.is-active {
+  background-color: rgba(250, 204, 21, 0.16);
+  color: var(--brand-gold);
+  border-color: var(--brand-gold);
+  font-weight: 700;
 }
 
 .mullai-icon-profile-btn {

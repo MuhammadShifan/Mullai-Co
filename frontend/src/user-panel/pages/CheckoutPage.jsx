@@ -15,6 +15,7 @@ import { useDelivery } from '../../context/DeliveryContext';
 import { STORE_INFO } from '../../data/storeConfig';
 import PriceBreakdown from '../components/PriceBreakdown';
 import AutoUpiPayBox from '../components/AutoUpiPayBox';
+import SubPageTopBar from '../components/SubPageTopBar';
 import './CheckoutPage.css';
 
 export default function CheckoutPage() {
@@ -114,7 +115,9 @@ export default function CheckoutPage() {
 
   if (pendingOrder) {
     return (
-      <div className="container-xl py-4" style={{ maxWidth: 820 }}>
+      <>
+        <SubPageTopBar title="Checkout" />
+        <div className="container-xl py-4" style={{ maxWidth: 820 }}>
         <div className="mb-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
           <h1 className="h4 fw-bold text-maroon mb-0">Complete UPI Payment</h1>
           <Link to="/my-orders" className="btn btn-outline-maroon btn-sm rounded-3 fw-bold">
@@ -144,7 +147,8 @@ export default function CheckoutPage() {
             </div>
           }
         />
-      </div>
+        </div>
+      </>
     );
   }
 
@@ -215,8 +219,10 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="container-xl py-4">
-      <h1 className="h4 fw-bold text-maroon mb-4">Checkout</h1>
+    <>
+      <SubPageTopBar title="Checkout" />
+      <div className="container-xl py-4">
+        <h1 className="h4 fw-bold text-maroon mb-4">Checkout</h1>
 
       <form onSubmit={handlePlaceOrder} className="row g-4 align-items-start">
         <div className="col-12 col-lg-8">
@@ -433,6 +439,7 @@ export default function CheckoutPage() {
           </div>
         </aside>
       </form>
-    </div>
+      </div>
+    </>
   );
 }

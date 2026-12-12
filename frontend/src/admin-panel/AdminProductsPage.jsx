@@ -26,8 +26,6 @@ const EMPTY_FORM = {
   category: '',
   inStock: true,
   description: '',
-  origin: 'Tamil Nadu',
-  deliveryInfo: 'Free Delivery above ₹500',
   qualityNote: '100% Genuine Quality • Packed fresh at Kollupettai Street, Thanjavur',
   searchKeywords: '',
   variants: [{ weight: '1kg', mrp: '', wholesalePrice: '' }],
@@ -105,8 +103,6 @@ export default function AdminProductsPage() {
       category: prod.category || categories[0]?.slug || categories[0]?.id || '',
       inStock: Boolean(prod.inStock),
       description: prod.description || '',
-      origin: prod.origin || '',
-      deliveryInfo: prod.deliveryInfo || 'Free Delivery above ₹500',
       qualityNote:
         prod.qualityNote ||
         '100% Genuine Quality • Packed fresh at Kollupettai Street, Thanjavur',
@@ -783,28 +779,6 @@ export default function AdminProductsPage() {
                   placeholder="Short plump parboiled idli rice that grinds into fluffy batter..."
                   className="form-control form-control-sm rounded-3"
                 />
-              </div>
-
-              <div className="row g-3">
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-bold mb-1">Origin</label>
-                  <input
-                    type="text"
-                    value={form.origin}
-                    onChange={(e) => setForm({ ...form, origin: e.target.value })}
-                    placeholder="e.g., Tamil Nadu"
-                    className="form-control form-control-sm rounded-3"
-                  />
-                </div>
-                <div className="col-12 col-md-6">
-                  <label className="form-label small fw-bold mb-1">Delivery Info / Badge Text</label>
-                  <input
-                    type="text"
-                    value={form.deliveryInfo}
-                    onChange={(e) => setForm({ ...form, deliveryInfo: e.target.value })}
-                    className="form-control form-control-sm rounded-3"
-                  />
-                </div>
               </div>
 
               <div className="row g-3">
